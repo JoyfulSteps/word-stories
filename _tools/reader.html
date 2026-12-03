@@ -103,6 +103,10 @@
   .ent .vi { font-size:17px; font-weight:600; margin:2px 0; }
   .ent .def { color:#333; }
   .ent .ex { color:#555; font-style:italic; }
+  .ent .fz { font:11px/1.3 system-ui, sans-serif; border:1px solid var(--line); border-radius:4px; padding:0 4px; color:var(--muted); margin-left:6px; }
+  .ent .fz-c { border-color:var(--hl); color:var(--hl); } .ent .fz-r { border-style:dashed; }
+  .ent .mp { font-size:14px; margin:2px 0; } .ent .mp i { font-style:normal; color:var(--muted); }
+  .ent .fam { font-size:13px; color:var(--muted); margin-top:2px; }
   .ent .more, .sen .more { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; margin-top:4px; color:var(--muted); }
   #sheet a { color:var(--hl); }
   .alt { font-size:14px; color:#444; margin:2px 0; }
@@ -582,14 +586,23 @@ const SERIES = /*SERIES*/null;
     /translate\.google/.test(href) ? "ws_gt" : /claude\.ai/.test(href) ? "ws_ai" : /udm=2/.test(href) ? "ws_img" : "ws_ext";
   const ext = (href, label) => "<a href='" + esc(href) + "' target='_blank' rel='noopener' data-win='" + winFor(href) + "'>" + esc(label) + "</a>";
 
+  // From the dictionary (F-243): how common the word is, its reviewed word parts, and its family words.
+  const BAND = { c: "common", m: "mid", r: "rare" };
+  const bandHtml = e => e.z ? "<span class='fz fz-" + e.z + "' title='How common the word is in English'>" + BAND[e.z] + "</span>" : "";
+  const partsHtml = e => e.m ? "<div class='mp'>" + e.m.map(([t, g]) => "<b>" + esc(t) + "</b>" + (g ? " <i>(" + esc(g) + ")</i>" : "")).join(" + ") + "</div>" : "";
+  function familyHtml(e) {
+    const all = (window.DICT && window.DICT.e) || [];
+    const ws = [...(e.f || []), ...(e.r || [])].map(j => all[j] && all[j].w).filter(Boolean).slice(0, 6);
+    return ws.length ? "<div class='fam'>Family: " + ws.map(esc).join(" · ") + "</div>" : "";
+  }
   function entryHtml(e, i, tapped) {
     const from = tapped && tapped !== e.w.toLowerCase() ? "<span class='from'>" + esc(tapped) + " → " + esc(e.w) + "</span>" : "";
     return "<div class='ent'><div class='hd'><span class='hw'>" + esc(e.w) + "</span>" +
       (e.i ? "<span class='ipa'>/" + esc(e.i) + "/</span>" : "") + (e.p ? "<span class='pos'>" + esc(e.p) + "</span>" : "") +
-      "<button class='play' data-e='" + i + "' title='Listen'>🔊</button>" + from + "</div>" +
+      "<button class='play' data-e='" + i + "' title='Listen'>🔊</button>" + bandHtml(e) + from + "</div>" +
       (e.vi ? "<div class='vi'>" + esc(e.vi) + "</div>" : "") +
-      (e.def ? "<div class='def'>" + esc(e.def) + "</div>" : "") +
-      (e.x ? "<div class='ex'>" + esc(e.x) + "</div>" : "") +
+      (e.def ? "<div class='def'>" + esc(e.def) + "</div>" : "") + partsHtml(e) +
+      (e.x ? "<div class='ex'>" + esc(e.x) + "</div>" : "") + familyHtml(e) +
       "<div class='more'>" + (e.u ? "<span>" + esc(e.u) + (e.g ? " · p." + e.g : "") + "</span>" : "") +
       ext(DICT_PAGE + "#q=" + encodeURIComponent(e.w), "Dictionary") + ext(camUrl(e.w), "Cambridge") + ext(imgUrl(e.w), "Clipart") + "</div></div>";
   }
