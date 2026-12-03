@@ -77,6 +77,17 @@
   body.hidevi td.vi { background:#f3f3f3; cursor:pointer; }
   td.vi.peek span { visibility:visible !important; }
   tr.nwr:focus { outline:2px solid var(--hl); outline-offset:-2px; background:#eaf2fd; }
+  /* New words: List | Cards (F-244 of typing-app). A card = word, IPA, type, sound, label, meaning, memory hook, links. */
+  .wtabs { display:inline-flex; margin-left:10px; vertical-align:2px; }
+  .wtabs button { font-size:13px; padding:2px 10px; border-radius:0; }
+  .wtabs button:first-child { border-radius:6px 0 0 6px; } .wtabs button:last-child { border-radius:0 6px 6px 0; margin-left:-1px; }
+  .wtabs button.on { background:var(--hl); border-color:var(--hl); color:#fff; }
+  .wcards { display:grid; gap:8px; margin:6px 0 14px; }
+  .wcards .wcard { border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  .wcards .wcard:focus { outline:2px solid var(--hl); outline-offset:-2px; background:#eaf2fd; }
+  .wcard .hw.w { text-decoration:underline dotted; text-underline-offset:3px; }
+  body.hidevi .wcard:not(.peek) .vi, body.hidevi .wcard:not(.peek) .mn { visibility:hidden; }
+  body.hidevi .wcard:not(.peek) { cursor:pointer; }
   .keys { font:13px/1.5 system-ui, sans-serif; color:var(--muted); margin:-4px 0 6px; }
   .keys kbd { font:12px ui-monospace, monospace; border:1px solid var(--line); border-radius:4px; padding:0 4px; background:#fff; }
   #backBtn { position:fixed; right:16px; top:118px; z-index:30; font:14px system-ui, sans-serif; padding:6px 12px; border:1px solid var(--hl);
@@ -106,6 +117,7 @@
   .ent .fz { font:11px/1.3 system-ui, sans-serif; border:1px solid var(--line); border-radius:4px; padding:0 4px; color:var(--muted); margin-left:6px; }
   .ent .fz-c { border-color:var(--hl); color:var(--hl); } .ent .fz-r { border-style:dashed; }
   .ent .mp { font-size:14px; margin:2px 0; } .ent .mp i { font-style:normal; color:var(--muted); }
+  .ent .mn { font-size:14px; margin:2px 0; } .ent .mn b { letter-spacing:.03em; } .ent .mn i { font-style:normal; color:var(--muted); }
   .ent .fam { font-size:13px; color:var(--muted); margin-top:2px; }
   .ent .more, .sen .more { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; margin-top:4px; color:var(--muted); }
   #sheet a { color:var(--hl); }
@@ -279,23 +291,24 @@ const SERIES = /*SERIES*/null;
       h += "</ul>";
       if (s.task) h += "<div class='task'><b>Your turn:</b> " + esc(s.task[0]) + (s.task[1] ? "<span class='say-vi'>" + esc(s.task[1]) + "</span>" : "") + "</div>";
     }
-    h += "<h2>New words (" + s.new.length + ") <button id='viBtn' style='float:right;font-size:13px'>" +
+    h += "<h2>New words (" + s.new.length + ")<span class='wtabs'><button data-view='list' title='Word, type, meaning'>List</button>" +
+         "<button data-view='cards' title='Cards: IPA, sound, label, meaning, memory hook, links'>Cards</button></span>" +
+         " <button id='viBtn' style='float:right;font-size:13px'>" +
          (document.body.classList.contains("hidevi") ? "Show" : "Hide") + " Vietnamese</button></h2>" +
-         "<div class='keys'>Click (or Vimium <kbd>f</kbd>) a word to find it in the story, or its grey cell to show the meaning. Keys: <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Space</kbd> meaning · <kbd>Enter</kbd> find it in the story · " +
-         "<kbd>Backspace</kbd> back to the list</div><table>";
-    for (const n of s.new) h += "<tr class='nwr' tabindex='0'><td class='w' role='button' title='Find it in the story'>" + esc(n.w) + "</td><td class='p'>" + esc(n.p) + "</td><td class='vi' role='button' title='Show or hide this meaning'><span>" + esc(n.vi) + "</span></td></tr>";
-    h += "</table>";
-    if (s.extra && s.extra.length) {
-      h += "<h2>Other words in this story</h2><table>";
-      for (const n of s.extra) h += "<tr class='nwr' tabindex='0'><td class='w' role='button' title='Find it in the story'>" + esc(n.w) + "</td><td class='p'>" + esc(n.p) + "</td><td class='vi' role='button' title='Show or hide this meaning'><span>" + esc(n.vi) + "</span></td></tr>";
-      h += "</table>";
-    }
+         "<div class='keys'>Click (or Vimium <kbd>f</kbd>) a word to find it in the story, or its grey cell (a card) to show the meaning. Keys: <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Space</kbd> meaning · <kbd>Enter</kbd> find it in the story · " +
+         "<kbd>Backspace</kbd> back to the list</div><div id='wordsBox'></div>";
     h += "<div class='nav'><button id='prev2'>◀ Previous</button><button id='next2'>Next ▶</button></div>";
     h += "<div class='help'>Tap any word to look it up. Blue words are words you don't know yet; bold blue words are the new words of this story." +
          " <b>Tap: listen</b> (top bar): tap a sentence to hear it, hold a word to look it up. ▶ Listen reads the whole story." +
          " Review: the new words are hidden, try to remember them, tap to check." + (s.p.some(p => p[2]) ? " VI: the paragraph in Vietnamese." : "") +
          missingNote() + "</div>";
     main.innerHTML = h;
+    refreshWords();
+    main.querySelectorAll(".wtabs button").forEach(b => b.onclick = () => {
+      wordView = b.dataset.view;
+      try { localStorage.setItem("stories-wordview", wordView); } catch (e) { /* private mode */ }
+      refreshWords();
+    });
     $("prev2").onclick = () => go(-1);
     $("backBtn").hidden = true;
     backRow = null;
@@ -348,7 +361,37 @@ const SERIES = /*SERIES*/null;
   // Word list (New words / Other words): a row jumps to the first place its word is used, opens the look-up card,
   // and "↩ Back to list" (or Backspace) returns to the same row. Keys work while a row has focus.
   let backRow = null;
-  function rowWord(tr) { return tr.querySelector("td.w").textContent; }
+  function rowWord(tr) { return tr.querySelector(".w").textContent; }
+
+  // List | Cards (kept in localStorage). Cards need the dictionary; until it has loaded they show the story's own meaning.
+  let wordView = (() => { try { return localStorage.getItem("stories-wordview") === "cards" ? "cards" : "list"; } catch (e) { return "list"; } })();
+  let cardEntries = [];
+  function listHtml(list) {
+    return "<table>" + list.map(n => "<tr class='nwr' tabindex='0'><td class='w' role='button' title='Find it in the story'>" + esc(n.w) +
+      "</td><td class='p'>" + esc(n.p) + "</td><td class='vi' role='button' title='Show or hide this meaning'><span>" + esc(n.vi) + "</span></td></tr>").join("") + "</table>";
+  }
+  function wordCardHtml(n) {
+    const e = dict && (dict.get(n.w.toLowerCase()) || [])[0];
+    const head = w => "<div class='nwr wcard ent' tabindex='0'><div class='hd'><span class='hw w' role='button' title='Find it in the story'>" + esc(w) + "</span>";
+    if (!e) {
+      return head(n.w) + (n.p ? "<span class='pos'>" + esc(n.p) + "</span>" : "") + "<button class='play' data-say='" + esc(n.w) + "' title='Listen'>🔊</button></div>" +
+        "<div class='vi'>" + esc(n.vi) + "</div><div class='more'>" + ext(gtUrl(n.w), "Google Translate") + ext(camUrl(n.w), "Cambridge") + ext(imgUrl(n.w), "Clipart") + "</div></div>";
+    }
+    const i = cardEntries.push(e) - 1;
+    return head(e.w) + (e.i ? "<span class='ipa'>/" + esc(e.i) + "/</span>" : "") + (e.p ? "<span class='pos'>" + esc(e.p) + "</span>" : "") +
+      "<button class='play' data-ce='" + i + "' title='Listen'>🔊</button>" + bandHtml(e) + "</div>" +
+      "<div class='vi'>" + esc(e.vi || n.vi) + "</div>" + hookHtml(e) + partsHtml(e) +
+      "<div class='more'>" + (e.u ? "<span>" + esc(e.u) + (e.g ? " · p." + e.g : "") + "</span>" : "") +
+      ext(DICT_PAGE + "#q=" + encodeURIComponent(e.w), "Dictionary") + ext(camUrl(e.w), "Cambridge") + ext(imgUrl(e.w), "Clipart") + "</div></div>";
+  }
+  function refreshWords() {
+    const box = $("wordsBox"), s = STORIES[cur];
+    if (!box || !s) return;
+    cardEntries = [];
+    const view = list => wordView === "cards" ? "<div class='wcards'>" + list.map(wordCardHtml).join("") + "</div>" : listHtml(list);
+    box.innerHTML = view(s.new) + (s.extra && s.extra.length ? "<h2>Other words in this story</h2>" + view(s.extra) : "");
+    main.querySelectorAll(".wtabs button").forEach(b => b.classList.toggle("on", b.dataset.view === wordView));
+  }
   function gotoRow(tr) {
     const text = rowWord(tr), head = norm(text);
     const el = [...main.querySelectorAll(".w, .nw")].find(x => cands(norm(x.textContent)).includes(head) || norm(x.textContent) === head);
@@ -371,7 +414,7 @@ const SERIES = /*SERIES*/null;
     return true;
   }
   function moveRow(tr, d) {
-    const rows = [...main.querySelectorAll("tr.nwr")];
+    const rows = [...main.querySelectorAll(".nwr")];
     const next = rows[rows.indexOf(tr) + d];
     if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" }); }
   }
@@ -512,6 +555,7 @@ const SERIES = /*SERIES*/null;
         dict.get(k).push(e);
       }
       dictState = dict.size ? "ok" : "failed";
+      if (wordView === "cards") refreshWords();
       if (sheetWord) showWord(sheetWord.text, sheetWord.el, false);
     };
     sc.onerror = () => { dictState = "failed"; if (sheetWord) showWord(sheetWord.text, sheetWord.el, false); };
@@ -590,6 +634,8 @@ const SERIES = /*SERIES*/null;
   const BAND = { c: "common", m: "mid", r: "rare" };
   const bandHtml = e => e.z ? "<span class='fz fz-" + e.z + "' title='How common the word is in English'>" + BAND[e.z] + "</span>" : "";
   const partsHtml = e => e.m ? "<div class='mp'>" + e.m.map(([t, g]) => "<b>" + esc(t) + "</b>" + (g ? " <i>(" + esc(g) + ")</i>" : "")).join(" + ") + "</div>" : "";
+  // F-244: memory hook from letters you can see in the word: "SUM sum họp · MIT mít → 🏔️🚩 … ĐỈNH NÚI".
+  const hookHtml = e => e.h ? "<div class='mn'>" + e.h.map(([c, g]) => "<b>" + esc(c) + "</b> <i>" + esc(g) + "</i>").join(" · ") + " → " + esc(e.ht) + "</div>" : "";
   function familyHtml(e) {
     const all = (window.DICT && window.DICT.e) || [];
     const ws = [...(e.f || []), ...(e.r || [])].map(j => all[j] && all[j].w).filter(Boolean).slice(0, 6);
@@ -600,7 +646,7 @@ const SERIES = /*SERIES*/null;
     return "<div class='ent'><div class='hd'><span class='hw'>" + esc(e.w) + "</span>" +
       (e.i ? "<span class='ipa'>/" + esc(e.i) + "/</span>" : "") + (e.p ? "<span class='pos'>" + esc(e.p) + "</span>" : "") +
       "<button class='play' data-e='" + i + "' title='Listen'>🔊</button>" + bandHtml(e) + from + "</div>" +
-      (e.vi ? "<div class='vi'>" + esc(e.vi) + "</div>" : "") +
+      (e.vi ? "<div class='vi'>" + esc(e.vi) + "</div>" : "") + hookHtml(e) +
       (e.def ? "<div class='def'>" + esc(e.def) + "</div>" : "") + partsHtml(e) +
       (e.x ? "<div class='ex'>" + esc(e.x) + "</div>" : "") + familyHtml(e) +
       "<div class='more'>" + (e.u ? "<span>" + esc(e.u) + (e.g ? " · p." + e.g : "") + "</span>" : "") +
@@ -728,11 +774,11 @@ const SERIES = /*SERIES*/null;
     if (ev.key === "Escape") { if (!lib.hidden) { closeLib(); return; } closeSheet(); }
     const inField = ev.target.closest && ev.target.closest("input, textarea, select");
     if (inField || ev.ctrlKey || ev.metaKey || ev.altKey || !lib.hidden) return;
-    const tr = ev.target.closest && ev.target.closest("tr.nwr");
+    const tr = ev.target.closest && ev.target.closest(".nwr");
     if (ev.key === "Backspace" && backRow) { ev.preventDefault(); goBack(); return; }
     if (tr) {
       if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); moveRow(tr, ev.key === "ArrowDown" ? 1 : -1); return; }
-      if (ev.key === " ") { ev.preventDefault(); tr.querySelector("td.vi").classList.toggle("peek"); return; }
+      if (ev.key === " ") { ev.preventDefault(); (tr.matches(".wcard") ? tr : tr.querySelector("td.vi")).classList.toggle("peek"); return; }
       if (ev.key === "Enter") { ev.preventDefault(); gotoRow(tr); return; }
     }
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("nw")) {
@@ -746,6 +792,17 @@ const SERIES = /*SERIES*/null;
     if (vib) { const d = $("pvi" + vib.dataset.p); if (d) d.hidden = !d.hidden; return; }
     const sayEn = t.closest(".say-en");
     if (sayEn) { say(sayEn.textContent); return; }
+    const card = t.closest(".wcard");
+    if (card) {
+      if (t.closest("a")) return;                       // Dictionary / Cambridge / Clipart open as usual
+      card.focus({ preventScroll: true });
+      const b = t.closest("button");
+      if (b && b.dataset.ce !== undefined) playEntry(cardEntries[+b.dataset.ce], b);
+      else if (b && b.dataset.say) say(b.dataset.say);
+      else if (t.closest(".w")) gotoRow(card);
+      else card.classList.toggle("peek");
+      return;
+    }
     const td = t.closest("td");
     if (td) {
       const tr = td.closest("tr.nwr");
