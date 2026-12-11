@@ -60,8 +60,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root { --fg:#222; --muted:#6b7280; --line:#e3e3e3; --hl:#1565c0; --hlbg:#e8f0fe;
-          --bg:#fbfaf6; --card:#fff; --on:#fff; --bd:#ccc; --ink2:#3a3a3a; --soft:#555; --ok:#2a732e; --quote:#d6c9a8; --pick:#ffe58a; --flash:#ffd54f; --speak:#ffec99; --target:#fff6d1; --hov:#f2efe4; --rev:#eef1f6; --vibg:#f4f1e8; --task:#eef5ee; --focus:#eaf2fd; --field:#f7f7f7; --row:#f0f0f0; }
-  @media screen { :root[data-theme="dark"] { --fg:#e8ecf0; --muted:#9aa4ae; --line:#323941; --hl:#8ab8f5; --hlbg:#1f3350; --bg:#14171a; --card:#1b1f23; --on:#0d1b2c; --bd:#48515a; --ink2:#cfd5db; --soft:#b0b8c0; --ok:#7bc67e; --quote:#6b6046; --pick:#6b5610; --flash:#7d640f; --speak:#574a12; --target:#3a3214; --hov:#272c31; --rev:#232a33; --vibg:#22272c; --task:#1c2a20; --focus:#1c2b3e; --field:#14171a; --row:#2a2f35; } }
+          --bg:#fbfaf6; --card:#fff; --on:#fff; --bd:#ccc; --ink2:#3a3a3a; --soft:#555; --ok:#2a732e; --quote:#d6c9a8; --pick:#ffe58a; --flash:#ffd54f; --speak:#ffec99; --target:#fff6d1; --hov:#f2efe4; --rev:#eef1f6; --vibg:#f4f1e8; --task:#eef5ee; --focus:#eaf2fd; --field:#f7f7f7; --row:#f0f0f0; --bad:#c62828; --badbg:#ffebee; --okbg:#e6f4e7; }
+  @media screen { :root[data-theme="dark"] { --fg:#e8ecf0; --muted:#9aa4ae; --line:#323941; --hl:#8ab8f5; --hlbg:#1f3350; --bg:#14171a; --card:#1b1f23; --on:#0d1b2c; --bd:#48515a; --ink2:#cfd5db; --soft:#b0b8c0; --ok:#7bc67e; --quote:#6b6046; --pick:#6b5610; --flash:#7d640f; --speak:#574a12; --target:#3a3214; --hov:#272c31; --rev:#232a33; --vibg:#22272c; --task:#1c2a20; --focus:#1c2b3e; --field:#14171a; --row:#2a2f35; --bad:#ff8a80; --badbg:#42201f; --okbg:#1b3020; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.75 Georgia, "Times New Roman", serif; }
   header { position:sticky; top:0; z-index:3; background:var(--card); border-bottom:1px solid var(--line);
@@ -212,6 +212,74 @@
   #lib .it.cur .n, #lib .it.cur .tt small { color:var(--hl); }
   #lib .empty { padding:24px 16px; color:var(--muted); }
   @media (hover:hover) { #lib .it:hover { background:var(--hov); } #lib .it.cur:hover { background:var(--hlbg); } }
+  /* ---------- "Ôn từ": red = a word you do not remember yet (12/2026) ---------- */
+  body:not(.review) .rd, .nw.rd.shown { color:var(--bad) !important; border-bottom-color:var(--bad); }
+  body.review .nw.rd { border-bottom-color:var(--bad); }
+  .mkb { font:13px/1.4 system-ui, sans-serif; padding:2px 9px; border-radius:12px; color:var(--muted); white-space:nowrap; }
+  .mkb.on { color:var(--bad); border-color:var(--bad); background:var(--badbg); font-weight:600; }
+  td.mk { width:44px; text-align:right; padding-right:0; }
+  td.mk .mkb, .rl .mkb { min-width:38px; min-height:32px; font-size:15px; padding:2px 6px; }
+  .nwr.rdrow td.w, .wcard.rdrow .hw { color:var(--bad); }
+  .mkbar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; font:14px system-ui, sans-serif; }
+  .mkbar button { padding:7px 12px; }
+  #lib .it .red { color:var(--bad); font-weight:600; }
+  #lib .info { flex-wrap:wrap; align-items:center; }
+  #lib .info span { flex:1 1 auto; }
+  #rv { position:fixed; inset:0; z-index:7; background:rgba(0,0,0,.35); display:flex; justify-content:center; align-items:flex-start;
+        font:15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  #rv[hidden] { display:none; }
+  body.rv-open { overflow:hidden; }
+  body.rv-open #backBtn { display:none; }
+  #rv .box { background:var(--card); width:100%; max-width:760px; height:100%; display:flex; flex-direction:column; }
+  @media (min-width:761px) { #rv .box { margin-top:4vh; height:92vh; border-radius:14px; box-shadow:0 10px 40px rgba(0,0,0,.25); overflow:hidden; } }
+  #rv .top { display:flex; align-items:center; gap:4px; padding:6px; padding-top:max(6px, env(safe-area-inset-top)); border-bottom:1px solid var(--line); }
+  #rv .top b { flex:1; min-width:0; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #rv .top button { border:none; background:none; font-size:26px; line-height:1; padding:6px 12px; color:var(--soft); }
+  #rv .body { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; padding:12px; }
+  #rv .foot { display:flex; gap:8px; padding:8px 10px; padding-bottom:max(8px, env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+  #rv .foot:empty { display:none; }
+  #rv .foot button { min-height:46px; padding:6px 12px; }
+  #rv .foot .go { flex:1; font-size:16px; font-weight:600; }
+  #rv .pri { background:var(--hl); color:var(--on); border-color:var(--hl); }
+  #rv .hint { color:var(--muted); font-size:13.5px; margin:0 2px 10px; }
+  #rv .hint b { color:var(--fg); }
+  #rv .lnk { border:none; background:none; color:var(--hl); padding:4px 2px; font-size:13.5px; text-decoration:underline; text-underline-offset:3px; }
+  .tls { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:6px; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .tl { position:relative; text-align:center; padding:5px 4px 4px; border-radius:10px; min-height:56px; touch-action:manipulation; background:var(--card); }
+  .tl .tw { display:block; font-size:16px; line-height:1.2; font-weight:600; overflow-wrap:anywhere; hyphens:auto; }
+  .tl .tv { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; visibility:hidden; font-size:12.5px; line-height:1.3; color:var(--soft); margin-top:3px; }
+  .tls.vi .tv, .tl.peek .tv { visibility:visible; }
+  .tl.peek .tv { -webkit-line-clamp:5; }
+  .tl .tc { position:absolute; right:5px; top:1px; font-size:11px; color:var(--bad); }
+  .tl.r { background:var(--badbg); border-color:var(--bad); } .tl.r .tw { color:var(--bad); }
+  .tl.ok { background:var(--okbg); border-color:var(--ok); } .tl.ok .tw { color:var(--ok); } .tl.ok .tw::before { content:"✓ "; }
+  .tl.peek { outline:2px solid var(--hl); }
+  .rh { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  .rh h3 { margin:0 0 2px; font-size:17px; }
+  .rh p { margin:0 0 10px; color:var(--muted); font-size:14px; }
+  .rh .row { display:flex; flex-wrap:wrap; gap:8px; }
+  .rh button { padding:9px 14px; } .rh .pri { font-weight:600; }
+  .rh .seg { margin:0 0 8px; } .rh .seg button { padding:4px 12px; border-radius:20px; font-size:13px; }
+  .rh textarea { width:100%; min-height:110px; font:13px ui-monospace, monospace; color:var(--fg); background:var(--field); border:1px solid var(--bd); border-radius:8px; padding:8px; margin:10px 0 8px; }
+  .rh .num { color:var(--bad); font-weight:700; }
+  .rl { border-bottom:1px solid var(--row); padding:9px 2px; }
+  .rl .hd { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
+  .rl .hd > b { color:var(--bad); font-size:17px; }
+  .rl .pos { color:var(--muted); font-size:13px; }
+  .rl .cnt { color:var(--bad); font-size:12px; }
+  .rl .bt { display:flex; gap:6px; margin-left:auto; }
+  .rl .vi { font-weight:600; }
+  .rl .mn { font-size:14px; } .rl .mn i { font-style:normal; color:var(--muted); }
+  .rl .ex { color:var(--soft); font-style:italic; font-size:14px; }
+  .rl .ex b { font-style:normal; color:var(--bad); }
+  .rls.novi .rl:not(.peek) .vi, .rls.novi .rl:not(.peek) .mn { visibility:hidden; }
+  .rl .bt button { font-size:13px; padding:4px 8px; min-height:34px; }
+  .rl .bt .mkb { font-size:15px; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:84px; z-index:40; width:max-content; max-width:calc(100% - 24px); background:#263238; color:#fff; border-radius:10px;
+           padding:10px 14px; font:14px/1.4 system-ui, sans-serif; display:flex; gap:12px; align-items:center; box-shadow:0 4px 18px rgba(0,0,0,.3); }
+  body.rv-open #toast { bottom:auto; top:calc(52px + env(safe-area-inset-top)); }   /* over the hint, never over the words */
+  #toast[hidden] { display:none; }
+  #toast button { background:none; border:1px solid #90caf9; color:#90caf9; padding:4px 12px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -222,6 +290,7 @@
   <span class="grow"></span>
   <button id="modeRead" class="on" title="Read: tap any word to look it up">Read</button>
   <button id="modeReview" title="Review: new words hidden, tap to show">Review</button>
+  <button id="revBtn" title="Ôn từ: lọc từ chưa nhớ, ôn từ đỏ">Ôn từ</button>
   <button id="tapMode" title="What a tap on the story does">Tap: look up</button>
   <button id="listen" title="Listen to the whole story with the computer voice">▶ Listen</button>
   <select id="voiceSel" title="Voice" style="max-width:220px"></select>
@@ -233,11 +302,17 @@
   <div class="top"><b>Stories</b><button class="x" id="libX" title="Close (Esc)">×</button></div>
   <div class="tabs" id="libTabs"></div>
   <input id="libQ" type="search" placeholder="Search: a title, a number, a word…" autocomplete="off">
-  <div class="info"><span id="libInfo"></span><button id="libCur">Now reading</button></div>
+  <div class="info"><span id="libInfo"></span><button id="libRed" title="Chỉ hiện truyện còn từ chưa nhớ">Chỉ truyện còn đỏ</button><button id="libCur">Now reading</button></div>
   <div class="list" id="libList"></div>
 </div></div>
 <button id="backBtn" hidden title="Back to the word list (Backspace)">↩ Back to list</button>
 <div id="sheet" hidden><div class="in"><button class="x" id="sheetX" title="Close (Esc)">×</button><div id="sheetBody"></div></div></div>
+<div id="rv" hidden role="dialog" aria-label="Ôn từ"><div class="box">
+  <div class="top"><button id="rvBack" title="Quay lại">‹</button><b id="rvTitle"></b><button id="rvX" title="Đóng (Esc)">×</button></div>
+  <div class="body" id="rvBody"></div>
+  <div class="foot" id="rvFoot"></div>
+</div></div>
+<div id="toast" hidden role="status"></div>
 <script>
 const STORIES = /*DATA*/null;
 const WORDS = /*WORDS*/null;   // look-up index from build.py: lex (form -> headwords), unk (unknown forms), seen (word -> stories)
@@ -291,6 +366,100 @@ const SERIES = /*SERIES*/null;
     }
     return best;
   }
+
+  // ---------- red words: words you do not remember yet ----------
+  // localStorage "stories-marks" = { v:1, w:{ word: [red 1|0, rounds it stayed red, day last judged, story, meaning] }, done:{ story: day } }
+  // A word is its lower-case headword, so the same word in two stories has one mark. story and meaning are kept only for
+  // words that are not a "new word" of any story (marked from the look-up card while reading).
+  const MK = "stories-marks";
+  const HOME = new Map();   // new word -> the story it belongs to (Minh's stories come first), its row, its place in the order
+  STORIES.forEach((s, si) => s.new.forEach((n, j) => {
+    const k = n.w.toLowerCase();
+    if (!HOME.has(k)) HOME.set(k, { id: s.id, n, o: si * 1000 + j });
+  }));
+  function cleanMarks(m) {
+    const out = { v: 1, w: Object.create(null), done: Object.create(null) };
+    if (m && m.w) for (const k of Object.keys(m.w)) if (Array.isArray(m.w[k])) out.w[k] = m.w[k];
+    if (m && m.done) Object.assign(out.done, m.done);
+    return out;
+  }
+  function loadMarks() { try { return cleanMarks(JSON.parse(localStorage.getItem(MK) || "null")); } catch (e) { return cleanMarks(null); } }
+  let marks = loadMarks();
+  function saveMarks() {
+    try { localStorage.setItem(MK, JSON.stringify(marks)); }
+    catch (e) { toast("Không lưu được dấu đỏ: bộ nhớ của trình duyệt bị chặn hoặc đã đầy."); }
+  }
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const isRed = k => !!marks.w[k] && marks.w[k][0] === 1;
+  const homeOf = k => HOME.has(k) ? HOME.get(k).id : (marks.w[k] && marks.w[k][3]) || "";
+  const orderOf = k => HOME.has(k) ? HOME.get(k).o : byId(homeOf(k)) * 1000 + 999;
+  function wordInfo(k) {
+    if (HOME.has(k)) return HOME.get(k).n;
+    const e = dict && (dict.get(k) || [])[0], m = marks.w[k];
+    return { w: e ? e.w : k, p: e ? e.p || "" : "", vi: (m && m[4]) || (e && e.vi) || "" };
+  }
+  function setRed(k, on, vi) {
+    const m = marks.w[k] || (marks.w[k] = [0, 0, ""]);
+    m[0] = on ? 1 : 0;
+    if (on && !HOME.has(k)) { m[3] = m[3] || STORIES[cur].id; if (vi) m[4] = vi; }
+    saveMarks();
+  }
+  const redWords = () => Object.keys(marks.w).filter(isRed).sort((a, b) => orderOf(a) - orderOf(b));
+  // the words of a story: its new words, then the other words marked red while reading it
+  function storyWords(s) {
+    const ks = s.new.map(n => n.w.toLowerCase());
+    for (const k in marks.w) if (marks.w[k][3] === s.id && isRed(k) && !HOME.has(k)) ks.push(k);
+    return [...new Set(ks)];
+  }
+  const storyReds = s => storyWords(s).filter(isRed);
+  const HARD = 3;                                          // red for this many rounds = a stubborn word
+  const isHard = k => isRed(k) && marks.w[k][1] >= HARD;
+  // the "Chưa nhớ" button of a word; short = only a circle. vi: its meaning, kept with the mark when no story lists the word
+  const mkBtn = (k, short, vi) => "<button class='mkb' data-mk='" + esc(k).replace(/'/g, "&#39;") + "'" + (short ? " data-short='1'" : "") +
+    (vi && !HOME.has(k) ? " data-vi='" + esc(vi).replace(/'/g, "&#39;") + "'" : "") + "></button>";
+  function paintBtn(b) {
+    const on = isRed(b.dataset.mk);
+    b.classList.toggle("on", on);
+    b.textContent = b.dataset.short ? (on ? "●" : "○") : (on ? "● Chưa nhớ" : "○ Chưa nhớ");
+    b.title = on ? "Đang đánh dấu chưa nhớ. Bấm để bỏ." : "Đánh dấu chưa nhớ";
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", "Chưa nhớ: " + b.dataset.mk);
+  }
+  // colour the red words in the story text, the word list and the buttons
+  function paintMarks() {
+    document.querySelectorAll(".mkb").forEach(b => {
+      paintBtn(b);
+      const row = b.closest(".nwr");
+      if (row) row.classList.toggle("rdrow", isRed(b.dataset.mk));
+    });
+    main.querySelectorAll(".s .w, .s .nw").forEach(x => {
+      const t = x.textContent;
+      // a capital letter inside a sentence is a name (Rose), not the word
+      const name = /^[A-Z]/.test(t) && x.matches(".w:not(.uw)") && !x.closest(".s").textContent.trim().replace(/^["'“‘(]+/, "").startsWith(t);
+      x.classList.toggle("rd", !name && cands(norm(t)).some(isRed));
+    });
+    const b = $("onlyRed");
+    if (b) {
+      b.textContent = "Chỉ từ đỏ (" + storyReds(STORIES[cur]).length + ")";
+      b.classList.toggle("on", onlyRed);
+    }
+  }
+  let onlyRed = false;      // New words: show only the red ones
+  try { onlyRed = localStorage.getItem("stories-onlyred") === "1"; } catch (e) { /* private mode */ }
+  function setOnlyRed(on) {
+    onlyRed = on;
+    try { localStorage.setItem("stories-onlyred", on ? "1" : "0"); } catch (e) { /* private mode */ }
+    refreshWords();
+  }
+  // one handler for every "Chưa nhớ" button (word list, cards, look-up sheet, red-word list); it runs before the others
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest(".mkb");
+    if (!b) return;
+    ev.stopPropagation();
+    setRed(b.dataset.mk, !isRed(b.dataset.mk), b.dataset.vi);
+    paintMarks();
+  }, true);
+  addEventListener("storage", ev => { if (ev.key === MK) { marks = loadMarks(); paintMarks(); } });   // the app and a Chrome tab open together
 
   // ---------- story text: every English word becomes a tappable span ----------
   const WORD_RE = /\p{L}+(?:['’-]\p{L}+)*/gu;
@@ -350,9 +519,11 @@ const SERIES = /*SERIES*/null;
          " <button id='viBtn' style='float:right;font-size:13px'>" +
          (document.body.classList.contains("hidevi") ? "Show" : "Hide") + " Vietnamese</button></h2>" +
          "<div class='keys'>Click (or Vimium <kbd>f</kbd>) a word to find it in the story, or its grey cell (a card) to show the meaning. Keys: <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Space</kbd> meaning · <kbd>Enter</kbd> find it in the story · " +
-         "<kbd>Backspace</kbd> back to the list</div><div id='wordsBox'></div>";
+         "<kbd>Backspace</kbd> back to the list</div>" +
+         (s.new.length ? "<div class='mkbar'><button id='sortBtn'>Lọc từ truyện này</button><button id='onlyRed'></button></div>" : "") +
+         "<div id='wordsBox'></div>";
     h += "<div class='nav'><button id='prev2'>◀ Previous</button><button id='next2'>Next ▶</button></div>";
-    h += "<div class='help'>Tap any word to look it up. Blue words are words you don't know yet; bold blue words are the new words of this story." +
+    h += "<div class='help'>Tap any word to look it up. Blue words are words you don't know yet; bold blue words are the new words of this story; red words are the ones you marked \"Chưa nhớ\"." +
          " <b>Tap: listen</b> (top bar): tap a sentence to hear it, hold a word to look it up. ▶ Listen reads the whole story." +
          " Review: the new words are hidden, try to remember them, tap to check." + (s.p.some(p => p[2]) ? " VI: the paragraph in Vietnamese." : "") +
          missingNote() + "</div>";
@@ -371,6 +542,8 @@ const SERIES = /*SERIES*/null;
       document.body.classList.toggle("hidevi");
       $("viBtn").textContent = document.body.classList.contains("hidevi") ? "Show Vietnamese" : "Hide Vietnamese";
     };
+    if ($("sortBtn")) $("sortBtn").onclick = () => { openRv(); rvFromHome = false; openStoryGrid(STORIES[cur].id, { single: true }); };
+    if ($("onlyRed")) $("onlyRed").onclick = () => setOnlyRed(!onlyRed);
     const mb = $("missBtn");
     if (mb) mb.onclick = showMissing;
     window.scrollTo(0, 0);
@@ -422,18 +595,18 @@ const SERIES = /*SERIES*/null;
   let cardEntries = [];
   function listHtml(list) {
     return "<table>" + list.map(n => "<tr class='nwr' tabindex='0'><td class='w' role='button' title='Find it in the story'>" + esc(n.w) +
-      "</td><td class='p'>" + esc(n.p) + "</td><td class='vi' role='button' title='Show or hide this meaning'><span>" + esc(n.vi) + "</span></td></tr>").join("") + "</table>";
+      "</td><td class='p'>" + esc(n.p) + "</td><td class='vi' role='button' title='Show or hide this meaning'><span>" + esc(n.vi) + "</span></td><td class='mk'>" + mkBtn(n.w.toLowerCase(), true, n.vi) + "</td></tr>").join("") + "</table>";
   }
   function wordCardHtml(n) {
     const e = dict && (dict.get(n.w.toLowerCase()) || [])[0];
     const head = w => "<div class='nwr wcard ent' tabindex='0'><div class='hd'><span class='hw w' role='button' title='Find it in the story'>" + esc(w) + "</span>";
     if (!e) {
-      return head(n.w) + (n.p ? "<span class='pos'>" + esc(n.p) + "</span>" : "") + "<button class='play' data-say='" + esc(n.w) + "' title='Listen'>🔊</button></div>" +
+      return head(n.w) + (n.p ? "<span class='pos'>" + esc(n.p) + "</span>" : "") + "<button class='play' data-say='" + esc(n.w) + "' title='Listen'>🔊</button>" + mkBtn(n.w.toLowerCase(), false, n.vi) + "</div>" +
         "<div class='vi'>" + esc(n.vi) + "</div><div class='more'>" + ext(gtUrl(n.w), "Google Translate") + ext(camUrl(n.w), "Cambridge") + ext(imgUrl(n.w), "Clipart") + "</div></div>";
     }
     const i = cardEntries.push(e) - 1;
     return head(e.w) + (e.i ? "<span class='ipa'>/" + esc(e.i) + "/</span>" : "") + (e.p ? "<span class='pos'>" + esc(e.p) + "</span>" : "") +
-      "<button class='play' data-ce='" + i + "' title='Listen'>🔊</button>" + bandHtml(e) + "</div>" +
+      "<button class='play' data-ce='" + i + "' title='Listen'>🔊</button>" + mkBtn(n.w.toLowerCase(), false, n.vi) + bandHtml(e) + "</div>" +
       "<div class='vi'>" + esc(e.vi || n.vi) + "</div>" + hookHtml(e) + partsHtml(e) +
       "<div class='more'>" + (e.u ? "<span>" + esc(e.u) + (e.g ? " · p." + e.g : "") + "</span>" : "") +
       ext(DICT_PAGE + "#q=" + encodeURIComponent(e.w), "Dictionary") + ext(camUrl(e.w), "Cambridge") + ext(imgUrl(e.w), "Clipart") + "</div></div>";
@@ -443,7 +616,14 @@ const SERIES = /*SERIES*/null;
     if (!box || !s) return;
     cardEntries = [];
     const view = list => wordView === "cards" ? "<div class='wcards'>" + list.map(wordCardHtml).join("") + "</div>" : listHtml(list);
-    box.innerHTML = view(s.new) + (s.extra && s.extra.length ? "<h2>Other words in this story</h2>" + view(s.extra) : "");
+    const extra = s.extra || [], own = new Set([...s.new, ...extra].map(n => n.w.toLowerCase())), reds = storyReds(s);
+    const also = reds.filter(k => !own.has(k)).map(wordInfo);   // other words marked red while reading this story
+    const only = onlyRed && (reds.length || marks.done[s.id]);  // a story not sorted yet always shows all its words
+    const pick = list => only ? list.filter(n => isRed(n.w.toLowerCase())) : list;
+    const mine = [...pick(s.new), ...also], rest = pick(extra);
+    box.innerHTML = (mine.length ? view(mine) : only ? "<div class='keys'>Truyện này không còn từ đỏ.</div>" : "") +
+      (rest.length ? "<h2>Other words in this story</h2>" + view(rest) : "");
+    paintMarks();
     main.querySelectorAll(".wtabs button").forEach(b => b.classList.toggle("on", b.dataset.view === wordView));
   }
   function gotoRow(tr) {
@@ -489,7 +669,7 @@ const SERIES = /*SERIES*/null;
   $("next").onclick = () => go(1);
   // ---------- the story list (replaces the phone's own list, which always opened at story 1) ----------
   const lib = $("lib"), libList = $("libList"), libQ = $("libQ");
-  let libSeries = null;
+  let libSeries = null, libRedOnly = false;
   const fold = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
   function drawLib(scrollToCur) {
     $("libTabs").innerHTML = SERIES.map(se => {
@@ -501,6 +681,8 @@ const SERIES = /*SERIES*/null;
     let h = "", group = "", shown = 0;
     all.forEach(([s, i], j) => {
       let hit = "";
+      const reds = storyReds(s).length;
+      if (libRedOnly && !reds) return;
       if (q) {
         const num = String(j + 1);
         const inTitle = /^\d+$/.test(q) ? num.startsWith(q) : fold(s.title).includes(q) || (/^[wd]\d/.test(q) && fold(s.id).startsWith(q));
@@ -514,15 +696,17 @@ const SERIES = /*SERIES*/null;
       if (g && g !== group) { group = g; h += "<div class='gh'>" + esc(g) + "</div>"; }
       shown++;
       h += "<button class='it" + (i === cur ? " cur" : "") + "' data-i='" + i + "'><span class='n'>" + (j + 1) + "</span>" +
-           "<span class='tt'><b>" + esc(s.title) + "</b><small>" + (i === cur ? "Reading now · " : "") + s.new.length + (s.new.length === 1 ? " new word" : " new words") + esc(hit) + "</small></span>" +
+           "<span class='tt'><b>" + esc(s.title) + "</b><small>" + (i === cur ? "Reading now · " : "") + s.new.length + (s.new.length === 1 ? " new word" : " new words") +
+           (reds ? " · <span class='red'>đỏ " + reds + "</span>" : marks.done[s.id] ? " · nhớ hết" : "") + esc(hit) + "</small></span>" +
            "<span class='ck' title='" + (seen.has(s.id) ? "Opened before" : "") + "'>" + (seen.has(s.id) ? "✓" : "") + "</span></button>";
     });
-    libList.innerHTML = h || "<div class='empty'>No story found.</div>";
+    libList.innerHTML = h || "<div class='empty'>" + (libRedOnly && !q ? "Chưa có truyện nào còn từ đỏ." : "No story found.") + "</div>";
+    $("libRed").classList.toggle("on", libRedOnly);
     const here = all.findIndex(([, i]) => i === cur);
     const done = all.filter(([s]) => seen.has(s.id)).length;
     $("libInfo").textContent = (here >= 0 ? "Story " + (here + 1) + " of " + all.length : all.length + " stories") + " · opened " + done +
-                               (q ? " · found " + shown : "");
-    $("libCur").hidden = here < 0 || !!q;
+                               (q || libRedOnly ? " · found " + shown : "");
+    $("libCur").hidden = here < 0 || !!q || libRedOnly;
     if (scrollToCur && here >= 0) { const c = libList.querySelector(".it.cur"); if (c) c.scrollIntoView({ block: "center" }); }
     else libList.scrollTop = 0;
   }
@@ -541,6 +725,7 @@ const SERIES = /*SERIES*/null;
   }
   $("pick").onclick = openLib;
   $("libX").onclick = closeLib;
+  $("libRed").onclick = () => { libRedOnly = !libRedOnly; drawLib(true); };
   lib.addEventListener("click", ev => { if (ev.target === lib) closeLib(); });   // a click outside the card (computer)
   $("libTabs").onclick = ev => {
     const b = ev.target.closest("button");
@@ -554,7 +739,7 @@ const SERIES = /*SERIES*/null;
     const first = libList.querySelector(".it");
     if (first) first.click();
   };
-  $("libCur").onclick = () => { libQ.value = ""; libSeries = STORIES[cur].series; drawLib(true); };
+  $("libCur").onclick = () => { libQ.value = ""; libRedOnly = false; libSeries = STORIES[cur].series; drawLib(true); };
   libList.onclick = ev => {
     const it = ev.target.closest(".it");
     if (!it) return;
@@ -577,6 +762,329 @@ const SERIES = /*SERIES*/null;
   }
   $("modeRead").onclick = () => setMode(false);
   $("modeReview").onclick = () => setMode(true);
+
+  // ---------- "Ôn từ": sort the words of a story (tap = not remembered), then review only the red ones ----------
+  const rvBox = $("rv"), rvBody = $("rvBody"), rvFoot = $("rvFoot");
+  const PAGE = 30;                    // red words on one review page
+  let rvScreen = "", rvFromHome = false, rvPushed = false;
+  let grid = null;                    // { kind:"story"|"pool", mode:"all"|"red", sid, words, single, vi }
+  let undo = null, poolSeen = new Set(), poolAgain = false;
+  let rvSeries = "", listHard = false, listVi = true, listMax = 100;
+
+  let toastTimer = 0;
+  function toast(text, label, fn) {
+    const t = $("toast");
+    t.innerHTML = "<span>" + esc(text) + "</span>" + (label ? "<button>" + esc(label) + "</button>" : "");
+    if (label) t.querySelector("button").onclick = () => { t.hidden = true; fn(); };
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, label ? 7000 : 4000);
+  }
+
+  function openRv() {
+    if (!rvBox.hidden) return;
+    closeSheet(); stopSpeak();
+    if (!lib.hidden) closeLib();
+    rvBox.hidden = false;
+    document.body.classList.add("rv-open");
+    // one history entry, so the phone's Back button closes this screen and not the whole app
+    try { history.pushState({ rv: 1 }, "", location.href); rvPushed = true; } catch (e) { rvPushed = false; }
+  }
+  function hideRv() {
+    rvBox.hidden = true;
+    rvScreen = "";
+    document.body.classList.remove("rv-open");
+    refreshWords();                   // the word list and the colours in the story follow the new marks
+  }
+  function closeRv() {
+    if (rvBox.hidden) return;
+    const back = rvPushed;
+    rvPushed = false;
+    hideRv();
+    if (back) history.back();
+  }
+  function backRv() { if (rvScreen !== "home" && rvFromHome) showHome(); else closeRv(); }
+  addEventListener("popstate", () => {
+    if (rvBox.hidden) return;
+    rvPushed = false;
+    if (rvScreen !== "home" && rvFromHome) {
+      showHome();
+      try { history.pushState({ rv: 1 }, "", location.href); rvPushed = true; } catch (e) { /* stays open without an entry */ }
+    } else hideRv();
+  });
+  // leave the screen for a place in a story; its history entry becomes that story
+  function rvToStory(id, word) {
+    const i = byId(id);
+    if (i < 0) return;
+    rvPushed = false;
+    hideRv();
+    cur = i; target = null; render();
+    if (word) focusWord(word);
+  }
+  $("rvX").onclick = closeRv;
+  $("rvBack").onclick = backRv;
+  $("revBtn").onclick = () => { openRv(); rvSeries = STORIES[cur].series; showHome(); };
+
+  function setRv(screen, title, body, foot) {
+    rvScreen = screen;
+    $("rvTitle").textContent = title;
+    rvBody.innerHTML = body;
+    rvFoot.innerHTML = foot || "";
+    rvBody.scrollTop = 0;
+    paintMarks();
+  }
+
+  // stories that have words to sort, in order
+  const sortable = se => STORIES.filter(s => s.series === se && s.new.length);
+  function nextToSort(se, after) {
+    const all = sortable(se), from = after ? all.findIndex(s => s.id === after) + 1 : 0;
+    return all.slice(from).find(s => !marks.done[s.id]) || all.find(s => !marks.done[s.id]) || null;
+  }
+  // red words to review now: not judged today yet, the longest ago first
+  const poolWords = () => redWords().filter(k => poolAgain ? !poolSeen.has(k) : marks.w[k][2] !== today())
+    .sort((a, b) => (marks.w[a][2] < marks.w[b][2] ? -1 : marks.w[a][2] > marks.w[b][2] ? 1 : orderOf(a) - orderOf(b)));
+
+  // ----- first screen -----
+  function showHome() {
+    rvFromHome = true;
+    poolAgain = false; poolSeen = new Set();
+    const reds = redWords(), hard = reds.filter(isHard).length, due = poolWords().length;
+    const all = sortable(rvSeries), done = all.filter(s => marks.done[s.id]).length, next = nextToSort(rvSeries);
+    const se = SERIES.filter(x => sortable(x.id).length);
+    const s = STORIES[cur], sReds = storyReds(s).length;
+    const num = x => inSeries(x).indexOf(x) + 1;
+    const btn = (a, label, pri, id) => "<button data-a='" + a + "'" + (pri ? " class='pri'" : "") + (id ? " data-id='" + esc(id) + "'" : "") + ">" + esc(label) + "</button>";
+    let h = "<div class='rh'>" + (se.length > 1 ? "<div class='seg'>" + se.map(x => "<button data-a='series' data-id='" + x.id + "'" + (x.id === rvSeries ? " class='on'" : "") + ">" + esc(x.name) + "</button>").join(" ") + "</div>" : "") +
+      "<h3>1. Lọc từ</h3><p>Xem từng truyện, từ nào chưa nhớ thì chạm cho thành đỏ. Đã lọc <b>" + done + "/" + all.length + "</b> truyện.</p><div class='row'>" +
+      (next ? btn("sort", "Lọc tiếp: truyện " + num(next) + " (" + next.new.length + " từ)", true, next.id) : "<span>✓ Đã lọc hết.</span>") +
+      (s.series === rvSeries && s.new.length && (!next || next.id !== s.id) ? btn("sort", "Truyện đang đọc (" + (marks.done[s.id] ? "đỏ " + sReds : s.new.length + " từ") + ")", false, s.id) : "") + "</div></div>";
+    h += "<div class='rh'><h3>2. Ôn từ đỏ</h3><p>" + (reds.length
+      ? "Có <span class='num'>" + reds.length + "</span> từ đỏ. " + (due ? "Hôm nay còn <b>" + due + "</b> từ chưa ôn." : "Hôm nay đã xem hết, mai ôn tiếp.")
+      : "Chưa có từ đỏ nào. Làm bước 1 trước.") + "</p>" +
+      (reds.length ? "<div class='row'>" + (due ? btn("pool", "Ôn " + Math.min(PAGE, due) + " từ", true) : btn("again", "Ôn luôn lượt nữa")) +
+        btn("list", "Xem danh sách") + (hard ? btn("hard", "Từ cứng đầu (" + hard + ")") : "") + "</div>" : "") + "</div>";
+    h += "<div class='rh'><h3>Sao lưu</h3><p>Dấu đỏ chỉ nằm trên máy này. Xóa dữ liệu Chrome là mất.</p><div class='row'>" +
+      btn("copy", "Copy danh sách từ đỏ") + btn("paste", "Dán lại") + (done ? btn("restart", "Lọc lại từ truyện đầu") : "") +
+      "</div><div id='rvPaste' hidden><textarea id='rvText' placeholder='Dán danh sách đã copy vào đây'></textarea>" + btn("load", "Nạp", true) + "</div></div>";
+    setRv("home", "Ôn từ", h);
+  }
+
+  // ----- the grid of words -----
+  function openStoryGrid(id, opt) {
+    const s = STORIES[byId(id)], reds = storyReds(s);
+    const mode = (opt && opt.mode) || (marks.done[id] && reds.length ? "red" : "all");
+    showGrid({ kind: "story", mode, sid: id, words: mode === "red" ? reds : storyWords(s), single: !!(opt && opt.single), vi: false });
+  }
+  function openPool() {
+    const words = poolWords().slice(0, PAGE);
+    if (!words.length) { showHome(); return; }
+    showGrid({ kind: "pool", mode: "red", sid: "", words, single: false, vi: false });
+  }
+  function tileHtml(k) {
+    const n = wordInfo(k), c = marks.w[k] ? marks.w[k][1] : 0;
+    return "<button class='tl' data-k='" + esc(k).replace(/'/g, "&#39;") + "'><span class='tw'>" + esc(n.w) + "</span><span class='tv'>" + esc(n.vi) + "</span>" +
+      (c >= 2 ? "<span class='tc' title='Đã đỏ " + c + " lượt'>" + c + "</span>" : "") + "</button>";
+  }
+  function paintTiles() {
+    let red = 0;
+    rvBody.querySelectorAll(".tl").forEach(t => {
+      const r = isRed(t.dataset.k);
+      if (r) red++;
+      t.classList.toggle("r", r);
+      t.classList.toggle("ok", grid.mode === "red" && !r);
+      t.setAttribute("aria-pressed", String(r));
+    });
+    const b = $("gDone");
+    if (b) b.textContent = "Xong · đỏ " + red + "/" + grid.words.length;
+  }
+  function showGrid(g) {
+    grid = g;
+    const s = g.sid ? STORIES[byId(g.sid)] : null;
+    const title = s ? (inSeries(s).indexOf(s) + 1) + ". " + s.title : "Ôn từ đỏ · còn " + Math.max(g.words.length, poolWords().length) + " từ";
+    const hint = (g.mode === "all" ? "Chạm từ <b>chưa nhớ</b> nghĩa (nghĩ quá 2 giây)." : "Chạm từ <b>đã nhớ</b> để bỏ đỏ.") + " Nhấn giữ: nghe và xem nghĩa." +
+      (s && g.mode === "red" ? " <button data-a='resort' class='lnk'>Lọc lại cả " + storyWords(s).length + " từ</button>" : "");
+    const step = s && !g.single;
+    setRv("grid", title, "<div class='hint'>" + hint + "</div><div class='tls" + (g.vi ? " vi" : "") + "'>" + g.words.map(tileHtml).join("") + "</div>",
+      (step ? "<button data-a='prevs' title='Truyện trước'>◀</button>" : "") +
+      "<button data-a='vi'>" + (g.vi ? "Ẩn nghĩa" : "Nghĩa") + "</button><button class='go pri' id='gDone' data-a='done'></button>" +
+      (step ? "<button data-a='nexts' title='Bỏ qua, sang truyện sau'>▶</button>" : ""));
+    paintTiles();
+  }
+  function gridStep(d) {
+    const s = STORIES[byId(grid.sid)], all = sortable(s.series), k = all.indexOf(s) + d;
+    if (all[k]) openStoryGrid(all[k].id);
+  }
+  // "Xong": the words left red count one more round (at most one a day); the others are remembered
+  function gridDone() {
+    const g = grid, t = today(), before = { marks: JSON.stringify(marks), grid: g, seen: [...poolSeen], again: poolAgain };
+    let red = 0;
+    for (const k of g.words) {
+      poolSeen.add(k);
+      const m = marks.w[k];
+      if (!m) continue;
+      if (m[0]) red++;
+      if (m[2] !== t) { if (m[0]) m[1]++; m[2] = t; }
+    }
+    if (g.kind === "story") marks.done[g.sid] = t;
+    saveMarks();
+    undo = before;
+    const n = g.words.length;
+    let msg = g.mode === "red" ? "Nhớ thêm " + (n - red) + ", còn đỏ " + red + "." : "Nhớ " + (n - red) + ", đỏ " + red + ".";
+    if (g.single) {
+      closeRv();
+      setOnlyRed(red > 0);
+      const bar = $("onlyRed");       // back in the story, at the top of its word list
+      if (bar) window.scrollBy(0, bar.getBoundingClientRect().top - document.querySelector("header").offsetHeight - 14);
+    } else if (g.kind === "pool") {
+      if (poolWords().length) openPool(); else { showHome(); msg += " Hết từ đỏ cần ôn hôm nay."; }
+    } else {
+      const s = STORIES[byId(g.sid)], next = nextToSort(s.series, g.sid);
+      if (next) openStoryGrid(next.id); else { showHome(); msg += " Đã lọc hết truyện."; }
+    }
+    toast(msg, "Hoàn tác", () => {
+      marks = cleanMarks(JSON.parse(undo.marks));
+      saveMarks();
+      openRv();
+      poolSeen = new Set(undo.seen); poolAgain = undo.again;
+      showGrid(undo.grid);
+    });
+  }
+
+  // ----- the list of red words -----
+  // the first sentence of the word's story that uses it
+  function sentenceFor(k) {
+    const s = STORIES[byId(homeOf(k))];
+    if (!s) return "";
+    const cut = (t, a, n) => esc(t.slice(0, a)) + "<b>" + esc(t.slice(a, a + n)) + "</b>" + esc(t.slice(a + n));
+    for (const [, sents] of s.p) for (const sen of sents) {
+      const plain = sen.replace(/\*\*/g, "");
+      if (k.includes(" ")) {
+        const at = plain.toLowerCase().indexOf(k);
+        if (at >= 0) return cut(plain, at, k.length);
+      } else {
+        for (const m of plain.matchAll(WORD_RE)) if (norm(m[0]) === k || cands(norm(m[0])).includes(k)) return cut(plain, m.index, m[0].length);
+      }
+    }
+    return "";
+  }
+  function showList() {
+    const reds = redWords(), hard = reds.filter(isHard), ks = listHard ? hard : reds, top = rvBody.scrollTop;
+    const rows = ks.slice(0, listMax).map(k => {
+      const n = wordInfo(k), e = dict && (dict.get(k) || [])[0], id = homeOf(k), c = marks.w[k][1], sen = sentenceFor(k), dk = esc(k).replace(/'/g, "&#39;");
+      return "<div class='rl'><div class='hd'><b>" + esc(n.w) + "</b><span class='pos'>" + (e && e.i ? "/" + esc(e.i) + "/ " : "") + esc(n.p || "") + "</span>" +
+        (c >= 2 ? "<span class='cnt'>đỏ " + c + " lượt</span>" : "") + "<span class='bt'><button data-a='play' data-k='" + dk + "' title='Nghe'>🔊</button>" +
+        (id ? "<button data-a='story' data-id='" + esc(id) + "' data-k='" + dk + "' title='Mở truyện ở chỗ từ này'>" + esc(id) + "</button>" : "") + mkBtn(k, true) + "</span></div>" +
+        "<div class='vi'>" + esc(n.vi) + "</div>" + (e ? hookHtml(e) : "") + (sen ? "<div class='ex'>" + sen + "</div>" : "") + "</div>";
+    }).join("");
+    setRv("list", listHard ? "Từ cứng đầu" : "Từ đỏ",
+      "<div class='mkbar'><button data-a='lall'" + (listHard ? "" : " class='on'") + ">Tất cả (" + reds.length + ")</button>" +
+      "<button data-a='lhard'" + (listHard ? " class='on'" : "") + ">Cứng đầu (" + hard.length + ")</button><button data-a='lvi'>" + (listVi ? "Ẩn nghĩa" : "Hiện nghĩa") + "</button></div>" +
+      "<div class='hint'>" + (listHard ? "Từ đã đỏ từ " + HARD + " lượt trở lên. " : "") + (listVi ? "" : "Chạm vào dòng để xem nghĩa. ") + "Chấm đỏ: bấm để bỏ.</div>" +
+      "<div class='rls" + (listVi ? "" : " novi") + "'>" + (rows || "<div class='hint'>Không có từ nào.</div>") + "</div>" +
+      (ks.length > listMax ? "<br><button data-a='lmore'>Xem thêm (" + (ks.length - listMax) + ")</button>" : ""));
+    return top;
+  }
+
+  // ----- backup: plain text that both people and this page can read -----
+  function backupText() {
+    return "# Word Stories · từ đỏ · " + today() + "\n# đã lọc: " + Object.keys(marks.done).map(id => id + "=" + marks.done[id]).join(" ") + "\n" +
+      redWords().map(k => { const m = marks.w[k]; return [k, wordInfo(k).vi, homeOf(k), m[1], m[2]].join("\t"); }).join("\n");
+  }
+  function loadBackup(text) {
+    let n = 0, stories = 0;
+    for (const raw of text.split(/\r?\n/)) {
+      if (raw.trim().startsWith("#")) {
+        for (const m of raw.matchAll(/([WD]\d[\d-]*)=(\d{4}-\d\d-\d\d)/g)) {
+          if (byId(m[1]) < 0) continue;
+          if (!marks.done[m[1]]) stories++;
+          if (!(marks.done[m[1]] > m[2])) marks.done[m[1]] = m[2];
+        }
+        continue;
+      }
+      const f = raw.split("\t"), k = f[0].trim().toLowerCase();
+      if (f.length < 4 || !k || (!HOME.has(k) && byId(f[2]) < 0)) continue;
+      const old = marks.w[k] || [0, 0, ""], day = (f[4] || "").trim();
+      const m = [1, Math.max(old[1], +f[3] || 0), old[2] > day ? old[2] : day];
+      if (!HOME.has(k)) { m[3] = f[2]; m[4] = f[1]; }
+      marks.w[k] = m;
+      n++;
+    }
+    if (n || stories) saveMarks();
+    return [n, stories];
+  }
+
+  function playWord(k) {
+    const e = dict && (dict.get(k) || [])[0];
+    if (e) playEntry(e, null); else say(wordInfo(k).w);
+  }
+
+  rvBox.addEventListener("click", ev => {
+    if (ev.target === rvBox) { closeRv(); return; }   // a click outside the card (computer)
+    const t = ev.target.closest("button");
+    if (!t) { const row = ev.target.closest(".rl"); if (row) row.classList.toggle("peek"); return; }
+    if (t.classList.contains("tl")) {
+      if (tileSkip) { tileSkip = false; return; }
+      setRed(t.dataset.k, !isRed(t.dataset.k));
+      paintTiles();
+      return;
+    }
+    const a = t.dataset.a;
+    if (a === "series") { rvSeries = t.dataset.id; showHome(); }
+    else if (a === "sort") openStoryGrid(t.dataset.id);
+    else if (a === "pool") openPool();
+    else if (a === "again") { poolAgain = true; poolSeen = new Set(); openPool(); }
+    else if (a === "list" || a === "hard" || a === "lall" || a === "lhard") { listHard = a === "hard" || a === "lhard"; listMax = 100; showList(); rvBody.scrollTop = 0; }
+    else if (a === "lvi") { listVi = !listVi; rvBody.scrollTop = showList(); }
+    else if (a === "lmore") { listMax += 100; rvBody.scrollTop = showList(); }
+    else if (a === "play") playWord(t.dataset.k);
+    else if (a === "story") rvToStory(t.dataset.id, t.dataset.k);
+    else if (a === "resort") openStoryGrid(grid.sid, { mode: "all", single: grid.single });
+    else if (a === "vi") { grid.vi = !grid.vi; rvBody.querySelector(".tls").classList.toggle("vi", grid.vi); t.textContent = grid.vi ? "Ẩn nghĩa" : "Nghĩa"; }
+    else if (a === "done") gridDone();
+    else if (a === "prevs") gridStep(-1);
+    else if (a === "nexts") gridStep(1);
+    else if (a === "copy") {
+      const text = backupText();
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+        () => toast("Đã copy " + redWords().length + " từ đỏ. Dán vào ghi chú để giữ."), () => { prompt("Copy:", text); });
+    }
+    else if (a === "paste") { $("rvPaste").hidden = false; $("rvText").focus(); }
+    else if (a === "load") {
+      const [n, st] = loadBackup($("rvText").value);
+      if (!n && !st) { toast("Không đọc được. Hãy dán đúng phần đã copy."); return; }
+      showHome();
+      toast("Đã nạp " + n + " từ đỏ" + (st ? ", " + st + " truyện đã lọc" : "") + ".");
+    }
+    else if (a === "restart") {
+      if (confirm("Lọc lại tất cả truyện \"" + seriesName(rvSeries) + "\" từ đầu? Từ đỏ vẫn giữ nguyên.")) {
+        for (const s of sortable(rvSeries)) delete marks.done[s.id];
+        saveMarks();
+        showHome();
+      }
+    }
+  });
+  // hold a tile (right-click on a computer): hear the word and see its meaning, without changing its colour
+  let tileTimer = 0, tileAt = null, tileSkip = false, tileType = "";
+  function peekTile(t) { t.classList.add("peek"); playWord(t.dataset.k); }
+  rvBody.addEventListener("pointerdown", ev => {
+    const t = ev.target.closest(".tl");
+    tileSkip = false;
+    tileType = ev.pointerType;
+    if (!t || ev.button !== 0) return;
+    tileAt = [ev.clientX, ev.clientY];
+    clearTimeout(tileTimer);
+    tileTimer = setTimeout(() => { tileSkip = true; peekTile(t); }, 420);
+  });
+  rvBody.addEventListener("pointermove", ev => {
+    if (tileAt && Math.hypot(ev.clientX - tileAt[0], ev.clientY - tileAt[1]) > 10) { clearTimeout(tileTimer); tileAt = null; }
+  });
+  ["pointerup", "pointercancel"].forEach(x => rvBody.addEventListener(x, () => { clearTimeout(tileTimer); tileAt = null; }));
+  rvBody.addEventListener("contextmenu", ev => {
+    const t = ev.target.closest(".tl");
+    if (!t) return;
+    ev.preventDefault();
+    if (tileType === "mouse") peekTile(t);
+  });
 
   // ---------- tap mode: "look up" (default) or "listen" ----------
   let listenMode = localStorage.getItem("stories-tap") === "listen";
@@ -658,6 +1166,7 @@ const SERIES = /*SERIES*/null;
   $("sheetX").onclick = closeSheet;
   function openSheet(html) {
     sheetBody.innerHTML = html;
+    sheetBody.querySelectorAll(".mkb").forEach(paintBtn);
     sheet.hidden = false;
     sheet.scrollTop = 0;
     document.body.classList.add("sheet-open");
@@ -699,7 +1208,7 @@ const SERIES = /*SERIES*/null;
     const from = tapped && tapped !== e.w.toLowerCase() ? "<span class='from'>" + esc(tapped) + " → " + esc(e.w) + "</span>" : "";
     return "<div class='ent'><div class='hd'><span class='hw'>" + esc(e.w) + "</span>" +
       (e.i ? "<span class='ipa'>/" + esc(e.i) + "/</span>" : "") + (e.p ? "<span class='pos'>" + esc(e.p) + "</span>" : "") +
-      "<button class='play' data-e='" + i + "' title='Listen'>🔊</button>" + bandHtml(e) + from + "</div>" +
+      "<button class='play' data-e='" + i + "' title='Listen'>🔊</button>" + mkBtn(e.w.toLowerCase(), false, e.vi) + bandHtml(e) + from + "</div>" +
       (e.vi ? "<div class='vi'>" + esc(e.vi) + "</div>" : "") + hookHtml(e) +
       (e.def ? "<div class='def'>" + esc(e.def) + "</div>" : "") + partsHtml(e) +
       (e.x ? "<div class='ex'>" + esc(e.x) + "</div>" : "") + familyHtml(e) +
@@ -729,7 +1238,7 @@ const SERIES = /*SERIES*/null;
     } else if (extra || fromList) {
       const e = extra || fromList;
       h += "<div class='ent'><div class='hd'><span class='hw'>" + esc(e.w) + "</span><span class='pos'>" + esc(e.p || "") + "</span>" +
-           "<button class='play' data-say='" + esc(e.w) + "' title='Listen'>🔊</button></div><div class='vi'>" + esc(e.vi) + "</div>" +
+           "<button class='play' data-say='" + esc(e.w) + "' title='Listen'>🔊</button>" + mkBtn(e.w.toLowerCase(), false, e.vi) + "</div><div class='vi'>" + esc(e.vi) + "</div>" +
            "<div class='more'>" + ext(gtUrl(e.w), "Google Translate") + ext(camUrl(e.w), "Cambridge") + ext(imgUrl(e.w), "Clipart") + "</div></div>";
     } else if (dictState === "loading") {
       h += "<div class='none'><b>" + esc(text) + "</b>: loading the dictionary…</div>";
@@ -825,9 +1334,10 @@ const SERIES = /*SERIES*/null;
   main.addEventListener("contextmenu", ev => { if (listenMode && ev.target.closest(".w, .nw")) ev.preventDefault(); });
 
   document.addEventListener("keydown", ev => {
-    if (ev.key === "Escape") { if (!lib.hidden) { closeLib(); return; } closeSheet(); }
+    if (ev.key === "Escape") { if (!rvBox.hidden) { backRv(); return; } if (!lib.hidden) { closeLib(); return; } closeSheet(); }
     const inField = ev.target.closest && ev.target.closest("input, textarea, select");
-    if (inField || ev.ctrlKey || ev.metaKey || ev.altKey || !lib.hidden) return;
+    if (inField || ev.ctrlKey || ev.metaKey || ev.altKey || !lib.hidden || !rvBox.hidden) return;
+    if (ev.target.closest && ev.target.closest(".mkb")) return;   // its own Space / Enter
     const tr = ev.target.closest && ev.target.closest(".nwr");
     if (ev.key === "Backspace" && backRow) { ev.preventDefault(); goBack(); return; }
     if (tr) {
