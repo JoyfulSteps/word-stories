@@ -60,8 +60,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root { --fg:#222; --muted:#6b7280; --line:#e3e3e3; --hl:#1565c0; --hlbg:#e8f0fe;
-          --bg:#fbfaf6; --card:#fff; --on:#fff; --bd:#ccc; --ink2:#3a3a3a; --soft:#555; --ok:#2a732e; --quote:#d6c9a8; --pick:#ffe58a; --flash:#ffd54f; --speak:#ffec99; --target:#fff6d1; --hov:#f2efe4; --rev:#eef1f6; --vibg:#f4f1e8; --task:#eef5ee; --focus:#eaf2fd; --field:#f7f7f7; --row:#f0f0f0; --bad:#c62828; --badbg:#ffebee; --okbg:#e6f4e7; }
-  @media screen { :root[data-theme="dark"] { --fg:#e8ecf0; --muted:#9aa4ae; --line:#323941; --hl:#8ab8f5; --hlbg:#1f3350; --bg:#14171a; --card:#1b1f23; --on:#0d1b2c; --bd:#48515a; --ink2:#cfd5db; --soft:#b0b8c0; --ok:#7bc67e; --quote:#6b6046; --pick:#6b5610; --flash:#7d640f; --speak:#574a12; --target:#3a3214; --hov:#272c31; --rev:#232a33; --vibg:#22272c; --task:#1c2a20; --focus:#1c2b3e; --field:#14171a; --row:#2a2f35; --bad:#ff8a80; --badbg:#42201f; --okbg:#1b3020; } }
+          --bg:#fbfaf6; --card:#fff; --on:#fff; --bd:#ccc; --ink2:#3a3a3a; --soft:#555; --ok:#2a732e; --quote:#d6c9a8; --pick:#ffe58a; --flash:#ffd54f; --speak:#ffec99; --target:#fff6d1; --hov:#f2efe4; --rev:#eef1f6; --vibg:#f4f1e8; --task:#eef5ee; --focus:#eaf2fd; --field:#f7f7f7; --row:#f0f0f0; --bad:#c62828; --badbg:#ffebee; --okbg:#e6f4e7; --todo:#b45309; --todobg:#fff1d6; }
+  @media screen { :root[data-theme="dark"] { --fg:#e8ecf0; --muted:#9aa4ae; --line:#323941; --hl:#8ab8f5; --hlbg:#1f3350; --bg:#14171a; --card:#1b1f23; --on:#0d1b2c; --bd:#48515a; --ink2:#cfd5db; --soft:#b0b8c0; --ok:#7bc67e; --quote:#6b6046; --pick:#6b5610; --flash:#7d640f; --speak:#574a12; --target:#3a3214; --hov:#272c31; --rev:#232a33; --vibg:#22272c; --task:#1c2a20; --focus:#1c2b3e; --field:#14171a; --row:#2a2f35; --bad:#ff8a80; --badbg:#42201f; --okbg:#1b3020; --todo:#fbbf24; --todobg:#3a2c0c; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.75 Georgia, "Times New Roman", serif; }
   header { position:sticky; top:0; z-index:3; background:var(--card); border-bottom:1px solid var(--line);
@@ -126,9 +126,28 @@
   td { border-bottom:1px solid var(--line); padding:5px 6px; vertical-align:top; }
   td.w { font-weight:600; color:var(--hl); white-space:nowrap; cursor:pointer; }
   td.p { color:var(--muted); width:60px; }
-  body.hidevi td.vi span, body.hidevi .say-vi { visibility:hidden; }
-  body.hidevi td.vi { background:var(--vibg); cursor:pointer; }
-  td.vi.peek span { visibility:visible !important; }
+  /* Hide Vietnamese: a closed row or card = not remembered yet (amber, bright); an opened one = remembered (green tick, dimmed, never removed) */
+  body.hidevi tr:not(.peek) td.vi span, body.hidevi .say-vi { visibility:hidden; }
+  body.hidevi tr:not(.peek) td.vi { background:var(--todobg); cursor:pointer; position:relative; }
+  body.hidevi tr:not(.peek) td.vi::before { content:"Chưa nhớ"; position:absolute; left:8px; top:6px; font-size:12.5px; font-weight:600; color:var(--todo); }
+  body.hidevi tr.nwr:not(.peek) td.w { box-shadow:inset 5px 0 var(--todo); padding-left:13px; }
+  body.hidevi tr.nwr.peek td.w { box-shadow:inset 5px 0 var(--ok); padding-left:13px; color:var(--ok); }
+  body.hidevi tr.nwr.peek td.vi { cursor:pointer; }
+  body.hidevi tr.nwr.peek td.w::before, body.hidevi .wcard.peek .hw::before { content:"✓ "; }
+  body.hidevi .nwr.peek:not(:focus-within) { opacity:.55; }
+  @media (hover:hover) { body.hidevi .nwr.peek:hover { opacity:1 !important; } }
+  .nwr.blink { animation:blink 1.6s ease-out; }
+  @keyframes blink { 0%, 50% { box-shadow:0 0 0 3px var(--hl); background:var(--hlbg); } 100% { box-shadow:none; } }
+  /* how many words are left, and a jump to the next one; sticks to the bottom while the list is on the screen */
+  .hbar { display:none; }
+  body.hidevi .hbar { position:sticky; bottom:10px; z-index:2; margin:8px -6px 14px; display:flex; align-items:center; gap:8px; padding:8px 10px 8px 14px;
+                      border:1px solid var(--line); border-radius:14px; background:var(--card); box-shadow:0 4px 18px rgba(0,0,0,.28); font:14px/1.3 system-ui, "Segoe UI", sans-serif; }
+  body.sheet-open .hbar { visibility:hidden; }
+  .hbar .hs { flex:1; min-width:0; }
+  .hbar .ok { color:var(--ok); } .hbar .todo { color:var(--todo); }
+  .hbar button { min-height:40px; white-space:nowrap; }
+  .hbar .hn { background:var(--todo); border-color:var(--todo); color:#1b1300; font-weight:700; }
+  :root[data-theme="light"] .hbar .hn { color:#fff; }
   tr.nwr:focus { outline:2px solid var(--hl); outline-offset:-2px; background:var(--focus); }
   /* New words: List | Cards (F-244 of typing-app). A card = word, IPA, type, sound, label, meaning, memory hook, links. */
   .wtabs { display:inline-flex; margin-left:10px; vertical-align:2px; }
@@ -139,8 +158,14 @@
   .wcards .wcard { border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
   .wcards .wcard:focus { outline:2px solid var(--hl); outline-offset:-2px; background:var(--focus); }
   .wcard .hw.w { text-decoration:underline dotted; text-underline-offset:3px; }
-  body.hidevi .wcard:not(.peek) .vi, body.hidevi .wcard:not(.peek) .mn { visibility:hidden; }
-  body.hidevi .wcard:not(.peek) { cursor:pointer; }
+  body.hidevi .wcard:not(.peek) { cursor:pointer; border-left:6px solid var(--todo); }
+  body.hidevi .wcard.peek { border-left:6px solid var(--ok); }
+  body.hidevi .wcard.peek .hw { color:var(--ok); }
+  body.hidevi .wcard:not(.peek) .mn, body.hidevi .wcard:not(.peek) .mp { display:none; }
+  body.hidevi .wcard:not(.peek) .vi { position:relative; color:transparent; background:var(--todobg); border-radius:7px; padding:2px 10px; margin:4px 0; }
+  body.hidevi .wcard:not(.peek) .vi::before { content:"Chưa nhớ · chạm để mở"; position:absolute; left:10px; top:50%; transform:translateY(-50%); font:600 13px system-ui, sans-serif; color:var(--todo); }
+  /* on a phone the frame of the last tapped row looked like a third state */
+  @media (hover:none) { tr.nwr:focus, .wcards .wcard:focus { outline:none; } tr.nwr:focus { background:none; } }
   .keys { font:13px/1.5 system-ui, sans-serif; color:var(--muted); margin:-4px 0 6px; }
   .keys kbd { font:12px ui-monospace, monospace; border:1px solid var(--line); border-radius:4px; padding:0 4px; background:var(--card); }
   #backBtn { position:fixed; right:16px; top:118px; z-index:30; font:14px system-ui, sans-serif; padding:6px 12px; border:1px solid var(--hl);
@@ -218,7 +243,7 @@
   .mkb { font:13px/1.4 system-ui, sans-serif; padding:2px 9px; border-radius:12px; color:var(--muted); white-space:nowrap; }
   .mkb.on { color:var(--bad); border-color:var(--bad); background:var(--badbg); font-weight:600; }
   td.mk { width:44px; text-align:right; padding-right:0; }
-  td.mk .mkb, .rl .mkb { min-width:38px; min-height:32px; font-size:15px; padding:2px 6px; }
+  td.mk .mkb, .rl .mkb, .wcard .mkb { min-width:38px; min-height:32px; font-size:15px; padding:2px 6px; }
   .nwr.rdrow td.w, .wcard.rdrow .hw { color:var(--bad); }
   .mkbar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; font:14px system-ui, sans-serif; }
   .mkbar button { padding:7px 12px; }
@@ -272,7 +297,12 @@
   .rl .mn { font-size:14px; } .rl .mn i { font-style:normal; color:var(--muted); }
   .rl .ex { color:var(--soft); font-style:italic; font-size:14px; }
   .rl .ex b { font-style:normal; color:var(--bad); }
-  .rls.novi .rl:not(.peek) .vi, .rls.novi .rl:not(.peek) .mn { visibility:hidden; }
+  .rls.novi .rl { border-left:5px solid var(--todo); padding-left:10px; cursor:pointer; }
+  .rls.novi .rl.peek { border-left-color:var(--ok); opacity:.5; }
+  .rls.novi .rl.peek .hd > b { color:var(--ok); } .rls.novi .rl.peek .hd > b::before { content:"✓ "; }
+  .rls.novi .rl:not(.peek) .mn { display:none; }
+  .rls.novi .rl:not(.peek) .vi { position:relative; color:transparent; background:var(--todobg); border-radius:7px; padding:2px 10px; margin:4px 0; }
+  .rls.novi .rl:not(.peek) .vi::before { content:"Chưa nhớ · chạm để mở"; position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:13px; color:var(--todo); }
   .rl .bt button { font-size:13px; padding:4px 8px; min-height:34px; }
   .rl .bt .mkb { font-size:15px; }
   #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:84px; z-index:40; width:max-content; max-width:calc(100% - 24px); background:#263238; color:#fff; border-radius:10px;
@@ -444,11 +474,10 @@ const SERIES = /*SERIES*/null;
       b.classList.toggle("on", onlyRed);
     }
   }
-  let onlyRed = false;      // New words: show only the red ones
-  try { onlyRed = localStorage.getItem("stories-onlyred") === "1"; } catch (e) { /* private mode */ }
+  let onlyRed = false;      // New words: show only the red ones. Off unless the learner turns it on: remembered words stay on the page.
+  try { localStorage.removeItem("stories-onlyred"); } catch (e) { /* private mode */ }
   function setOnlyRed(on) {
     onlyRed = on;
-    try { localStorage.setItem("stories-onlyred", on ? "1" : "0"); } catch (e) { /* private mode */ }
     refreshWords();
   }
   // one handler for every "Chưa nhớ" button (word list, cards, look-up sheet, red-word list); it runs before the others
@@ -521,7 +550,7 @@ const SERIES = /*SERIES*/null;
          "<div class='keys'>Click (or Vimium <kbd>f</kbd>) a word to find it in the story, or its grey cell (a card) to show the meaning. Keys: <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Space</kbd> meaning · <kbd>Enter</kbd> find it in the story · " +
          "<kbd>Backspace</kbd> back to the list</div>" +
          (s.new.length ? "<div class='mkbar'><button id='sortBtn'>Lọc từ truyện này</button><button id='onlyRed'></button></div>" : "") +
-         "<div id='wordsBox'></div>";
+         "<div><div id='wordsBox'></div><div class='hbar' id='hbar'></div></div>";
     h += "<div class='nav'><button id='prev2'>◀ Previous</button><button id='next2'>Next ▶</button></div>";
     h += "<div class='help'>Tap any word to look it up. Blue words are words you don't know yet; bold blue words are the new words of this story; red words are the ones you marked \"Chưa nhớ\"." +
          " <b>Tap: listen</b> (top bar): tap a sentence to hear it, hold a word to look it up. ▶ Listen reads the whole story." +
@@ -540,6 +569,7 @@ const SERIES = /*SERIES*/null;
     $("next2").onclick = () => go(1);
     $("viBtn").onclick = () => {
       document.body.classList.toggle("hidevi");
+      try { localStorage.setItem("stories-hidevi", document.body.classList.contains("hidevi") ? "1" : "0"); } catch (e) { /* private mode */ }
       $("viBtn").textContent = document.body.classList.contains("hidevi") ? "Show Vietnamese" : "Hide Vietnamese";
     };
     if ($("sortBtn")) $("sortBtn").onclick = () => { openRv(); rvFromHome = false; openStoryGrid(STORIES[cur].id, { single: true }); };
@@ -601,12 +631,12 @@ const SERIES = /*SERIES*/null;
     const e = dict && (dict.get(n.w.toLowerCase()) || [])[0];
     const head = w => "<div class='nwr wcard ent' tabindex='0'><div class='hd'><span class='hw w' role='button' title='Find it in the story'>" + esc(w) + "</span>";
     if (!e) {
-      return head(n.w) + (n.p ? "<span class='pos'>" + esc(n.p) + "</span>" : "") + "<button class='play' data-say='" + esc(n.w) + "' title='Listen'>🔊</button>" + mkBtn(n.w.toLowerCase(), false, n.vi) + "</div>" +
+      return head(n.w) + (n.p ? "<span class='pos'>" + esc(n.p) + "</span>" : "") + "<button class='play' data-say='" + esc(n.w) + "' title='Listen'>🔊</button>" + mkBtn(n.w.toLowerCase(), true, n.vi) + "</div>" +
         "<div class='vi'>" + esc(n.vi) + "</div><div class='more'>" + ext(gtUrl(n.w), "Google Translate") + ext(camUrl(n.w), "Cambridge") + ext(imgUrl(n.w), "Clipart") + "</div></div>";
     }
     const i = cardEntries.push(e) - 1;
     return head(e.w) + (e.i ? "<span class='ipa'>/" + esc(e.i) + "/</span>" : "") + (e.p ? "<span class='pos'>" + esc(e.p) + "</span>" : "") +
-      "<button class='play' data-ce='" + i + "' title='Listen'>🔊</button>" + mkBtn(n.w.toLowerCase(), false, n.vi) + bandHtml(e) + "</div>" +
+      "<button class='play' data-ce='" + i + "' title='Listen'>🔊</button>" + mkBtn(n.w.toLowerCase(), true, n.vi) + bandHtml(e) + "</div>" +
       "<div class='vi'>" + esc(e.vi || n.vi) + "</div>" + hookHtml(e) + partsHtml(e) +
       "<div class='more'>" + (e.u ? "<span>" + esc(e.u) + (e.g ? " · p." + e.g : "") + "</span>" : "") +
       ext(DICT_PAGE + "#q=" + encodeURIComponent(e.w), "Dictionary") + ext(camUrl(e.w), "Cambridge") + ext(imgUrl(e.w), "Clipart") + "</div></div>";
@@ -624,8 +654,60 @@ const SERIES = /*SERIES*/null;
     box.innerHTML = (mine.length ? view(mine) : only ? "<div class='keys'>Truyện này không còn từ đỏ.</div>" : "") +
       (rest.length ? "<h2>Other words in this story</h2>" + view(rest) : "");
     paintMarks();
+    paintOpened();
     main.querySelectorAll(".wtabs button").forEach(b => b.classList.toggle("on", b.dataset.view === wordView));
   }
+  // ---------- Hide Vietnamese: opened (remembered) and closed (not yet) rows ----------
+  // localStorage "stories-open" = { W12-1: [words opened] }: it survives List | Cards, a look into the story and a reload. "Ẩn lại hết" clears it.
+  let opened = {};
+  try { opened = JSON.parse(localStorage.getItem("stories-open") || "{}") || {}; } catch (e) { opened = {}; }
+  function saveOpened() { try { localStorage.setItem("stories-open", JSON.stringify(opened)); } catch (e) { /* private mode */ } }
+  const listRows = () => [...main.querySelectorAll("#wordsBox .nwr")];
+  const rowKey = tr => rowWord(tr).toLowerCase();
+  let lastNext = null;   // the row the "Chưa nhớ" button went to
+  function paintOpened() {
+    const open = new Set(opened[STORIES[cur].id] || []), rows = listRows();
+    rows.forEach(r => r.classList.toggle("peek", open.has(rowKey(r))));
+    const left = rows.filter(r => !r.classList.contains("peek")).length, bar = $("hbar");
+    if (!bar) return;
+    bar.hidden = !rows.length;
+    bar.innerHTML = "<span class='hs'><b class='ok'>✓ " + (rows.length - left) + "</b>" + (left ? " · <b class='todo'>" + left + " chưa nhớ</b>" : " · nhớ hết rồi") + "</span>" +
+      (left < rows.length ? "<button data-h='reset'>Ẩn lại hết</button>" : "") + (left ? "<button class='hn' data-h='next'>Chưa nhớ ↓</button>" : "");
+  }
+  function toggleOpened(tr) {
+    if (!tr || !document.body.classList.contains("hidevi")) return;
+    const id = STORIES[cur].id, open = new Set(opened[id] || []), k = rowKey(tr);
+    if (!open.delete(k)) open.add(k);
+    opened[id] = [...open];
+    saveOpened();
+    paintOpened();
+  }
+  function blink(tr) {
+    tr.classList.remove("blink");
+    requestAnimationFrame(() => { tr.scrollIntoView({ block: "center" }); tr.classList.add("blink"); });
+  }
+  // the next row still closed: after the last one this button showed, or the first one below the header; then from the top again
+  function nextClosed() {
+    const rows = listRows(), left = rows.filter(r => !r.classList.contains("peek"));
+    if (!left.length) return;
+    const top = document.querySelector("header").offsetHeight;
+    const onScreen = r => { const b = r.getBoundingClientRect(); return b.bottom > top && b.top < innerHeight; };
+    const at = lastNext && lastNext.isConnected && onScreen(lastNext) ? rows.indexOf(lastNext) : -1;
+    const next = at >= 0 ? left.find(r => rows.indexOf(r) > at) : left.find(r => r.getBoundingClientRect().top > top);
+    lastNext = next || left[0];
+    blink(lastNext);
+  }
+  function hideAllAgain() {
+    const id = STORIES[cur].id, n = (opened[id] || []).length;
+    if (n > 3 && !confirm("Ẩn lại hết " + n + " từ đã mở?")) return;
+    delete opened[id];
+    saveOpened();
+    lastNext = null;
+    paintOpened();
+    const first = listRows()[0];
+    if (first) blink(first);
+  }
+
   function gotoRow(tr) {
     const text = rowWord(tr), head = norm(text);
     const el = [...main.querySelectorAll(".w, .nw")].find(x => cands(norm(x.textContent)).includes(head) || norm(x.textContent) === head);
@@ -643,7 +725,7 @@ const SERIES = /*SERIES*/null;
     backRow = null;
     $("backBtn").hidden = true;
     closeSheet();
-    tr.scrollIntoView({ block: "center" });
+    blink(tr);
     tr.focus({ preventScroll: true });
     return true;
   }
@@ -932,7 +1014,6 @@ const SERIES = /*SERIES*/null;
     let msg = g.mode === "red" ? "Nhớ thêm " + (n - red) + ", còn đỏ " + red + "." : "Nhớ " + (n - red) + ", đỏ " + red + ".";
     if (g.single) {
       closeRv();
-      setOnlyRed(red > 0);
       const bar = $("onlyRed");       // back in the story, at the top of its word list
       if (bar) window.scrollBy(0, bar.getBoundingClientRect().top - document.querySelector("header").offsetHeight - 14);
     } else if (g.kind === "pool") {
@@ -1342,7 +1423,7 @@ const SERIES = /*SERIES*/null;
     if (ev.key === "Backspace" && backRow) { ev.preventDefault(); goBack(); return; }
     if (tr) {
       if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); moveRow(tr, ev.key === "ArrowDown" ? 1 : -1); return; }
-      if (ev.key === " ") { ev.preventDefault(); (tr.matches(".wcard") ? tr : tr.querySelector("td.vi")).classList.toggle("peek"); return; }
+      if (ev.key === " ") { ev.preventDefault(); toggleOpened(tr); return; }
       if (ev.key === "Enter") { ev.preventDefault(); gotoRow(tr); return; }
     }
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("nw")) {
@@ -1356,6 +1437,8 @@ const SERIES = /*SERIES*/null;
     if (vib) { const d = $("pvi" + vib.dataset.p); if (d) d.hidden = !d.hidden; return; }
     const sayEn = t.closest(".say-en");
     if (sayEn) { say(sayEn.textContent); return; }
+    const hb = t.closest("[data-h]");
+    if (hb) { if (hb.dataset.h === "next") nextClosed(); else hideAllAgain(); return; }
     const card = t.closest(".wcard");
     if (card) {
       if (t.closest("a")) return;                       // Dictionary / Cambridge / Clipart open as usual
@@ -1364,14 +1447,14 @@ const SERIES = /*SERIES*/null;
       if (b && b.dataset.ce !== undefined) playEntry(cardEntries[+b.dataset.ce], b);
       else if (b && b.dataset.say) say(b.dataset.say);
       else if (t.closest(".w")) gotoRow(card);
-      else card.classList.toggle("peek");
+      else toggleOpened(card);
       return;
     }
     const td = t.closest("td");
     if (td) {
       const tr = td.closest("tr.nwr");
       if (tr) tr.focus({ preventScroll: true });
-      if (td.classList.contains("vi")) td.classList.toggle("peek");
+      if (td.classList.contains("vi") && tr) toggleOpened(tr);
       if (td.classList.contains("w")) { if (tr) gotoRow(tr); else showWord(td.textContent, null, true); }
       return;
     }
@@ -1562,6 +1645,7 @@ const SERIES = /*SERIES*/null;
   }
 
   setTap(listenMode);
+  try { if (localStorage.getItem("stories-hidevi") === "1") document.body.classList.add("hidevi"); } catch (e) { /* private mode */ }
   render();
   loadDict();
   // offline on the phone (sw.js). Not for a file opened on the computer.
