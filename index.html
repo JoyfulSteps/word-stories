@@ -79,9 +79,23 @@
     header .grow { display:none; }
     #pick { flex:1 1 calc(100% - 90px); min-width:0; max-width:none; }
     header button { padding:5px 9px; }
-    body:not(.listen) #voiceSel, body:not(.listen) #rate { display:none; }
+    body:not(.listen) #voiceSel, body:not(.listen):not(.playing) #rate, body:not(.listen):not(.playing) #speed { display:none; }
     [data-theme-cycle] span { display:none; }   /* icon only, so the buttons stay on one line */
   }
+  /* ---------- speed rail: 0.7× to 1.5×, under the toolbar ---------- */
+  #speed { flex:1 1 100%; display:flex; align-items:center; gap:8px; padding:4px 0 2px; }
+  #speed[hidden] { display:none; }
+  #speed > button { flex:none; width:40px; height:40px; padding:0; justify-content:center; font-size:20px; line-height:1; }
+  #speed .rail { flex:1; min-width:0; max-width:520px; --t:24px; }
+  #speed input { display:block; width:calc(100% * 8 / 9 + var(--t)); height:26px; margin:0 auto; padding:0; background:transparent; -webkit-appearance:none; appearance:none; cursor:pointer; touch-action:pan-y; }
+  #speed input::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:var(--line); }
+  #speed input::-moz-range-track { height:6px; border-radius:3px; background:var(--line); }
+  #speed input::-webkit-slider-thumb { -webkit-appearance:none; width:var(--t); height:var(--t); margin-top:-9px; border:0; border-radius:50%; background:var(--hl); }
+  #speed input::-moz-range-thumb { width:var(--t); height:var(--t); border:0; border-radius:50%; background:var(--hl); }
+  #speed input::-moz-range-progress { height:6px; border-radius:3px; background:var(--hl); }
+  #speed .ticks { display:grid; grid-template-columns:repeat(9, 1fr); }
+  #speed .ticks button { border:0; background:none; padding:4px 0 6px; justify-content:center; font-size:12.5px; font-weight:400; color:var(--muted); text-align:center; }
+  #speed .ticks button.on { color:var(--hl); font-weight:700; background:none; }
   main { max-width:720px; margin:0 auto; padding:20px 18px 120px; }
   body.sheet-open main { padding-bottom:62vh; }
   h1 { font-size:28px; line-height:1.25; margin:6px 0 4px; }
@@ -324,8 +338,13 @@
   <button id="tapMode" title="What a tap on the story does">Tap: look up</button>
   <button id="listen" title="Listen to the whole story with the computer voice">▶ Listen</button>
   <select id="voiceSel" title="Voice" style="max-width:220px"></select>
-  <select id="rate" title="Speed"><option value="0.75">0.75×</option><option value="0.9" selected>0.9×</option><option value="1">1×</option></select>
+  <button id="rate" type="button" title="Speed: 0.7× to 1.5×" aria-expanded="false" aria-controls="speed">0.9×</button>
   <button type="button" data-theme-cycle="name"></button>
+  <div id="speed" hidden role="group" aria-label="Speed">
+    <button type="button" id="slower" aria-label="Slower">−</button>
+    <div class="rail"><input type="range" id="rateRange" min="0.7" max="1.5" step="0.1" aria-label="Speed"><div class="ticks" id="rateTicks"></div></div>
+    <button type="button" id="faster" aria-label="Faster">+</button>
+  </div>
 </header>
 <main id="main"></main>
 <div id="lib" hidden role="dialog" aria-label="Stories"><div class="box">
@@ -1473,6 +1492,40 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
 
   // computer voice (free). Real audio can replace this later.
   let speaking = false;
+  // ---------- speed: a rail from 0.7× to 1.5×. Word Stories and Phrase Stories share the choice (same origin). ----------
+  // A change while the voice is reading starts again from the sentence it was on, at the new speed.
+  const RATE_MIN = 0.7, RATE_MAX = 1.5, RATE_KEY = "stories-rate";
+  const toRate = x => Math.min(RATE_MAX, Math.max(RATE_MIN, Math.round(x * 10) / 10));
+  let rate = toRate(0.9);
+  try { const r = parseFloat(localStorage.getItem(RATE_KEY)); if (r) rate = toRate(r); } catch (e) { /* private mode */ }
+  $("rateTicks").innerHTML = Array.from({ length: 9 }, (_, i) => `<button type="button" tabindex="-1" data-r="${(0.7 + i / 10).toFixed(1)}">${(0.7 + i / 10).toFixed(1)}</button>`).join("");
+  function showRate(r) {
+    $("rate").textContent = r.toFixed(1) + "×";
+    $("rateRange").value = r.toFixed(1);
+    $("rateRange").setAttribute("aria-valuetext", r.toFixed(1) + " times");
+    $("rateTicks").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.r === r));
+  }
+  function setRate(x) {
+    const r = toRate(x), changed = r !== rate;
+    rate = r;
+    showRate(r);
+    if (!changed) return;
+    try { localStorage.setItem(RATE_KEY, String(r)); } catch (e) { /* private mode: lasts until the page closes */ }
+    rateChanged();
+  }
+  function toggleRail(open) { $("speed").hidden = !open; $("rate").classList.toggle("on", open); $("rate").setAttribute("aria-expanded", String(open)); }
+  $("rate").onclick = () => toggleRail($("speed").hidden);
+  $("rateRange").oninput = () => showRate(toRate(+$("rateRange").value));   // while dragging: only the number
+  $("rateRange").onchange = () => setRate(+$("rateRange").value);           // let go: the voice follows
+  $("slower").onclick = () => setRate(rate - 0.1);
+  $("faster").onclick = () => setRate(rate + 0.1);
+  $("rateTicks").onclick = ev => { const b = ev.target.closest("button"); if (b) setRate(+b.dataset.r); };
+  showRate(rate);
+  function rateChanged() {
+    if (!speaking) return;
+    const sents = [...main.querySelectorAll(".s")], at = sents.findIndex(x => x.classList.contains("speaking"));
+    playFrom(Math.max(0, at));
+  }
   // best first: Edge "Natural" voices, then Google voices, then the rest
   // iPhone: "Enhanced"/"Premium" voices are the good ones (downloaded in Settings)
   const score = v => (/natural|premium|enhanced/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : /online/i.test(v.name) ? 2 : 3) +
@@ -1534,7 +1587,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     if (!window.speechSynthesis) return;
     stopSpeak();
     const v = voice() || null;
-    const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : "en-GB"; u.voice = v; u.rate = +$("rate").value;
+    const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : "en-GB"; u.voice = v; u.rate = rate;
     speechSynthesis.speak(u);
   }
   let token = 0;
@@ -1543,7 +1596,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     clearInterval(keepAlive);
     clearInterval(guessTimer);
     if (window.speechSynthesis) speechSynthesis.cancel();
-    speaking = false; $("listen").textContent = "▶ Listen"; $("listen").classList.remove("on");
+    speaking = false; $("listen").textContent = "▶ Listen"; $("listen").classList.remove("on"); document.body.classList.remove("playing");
     const at = main.querySelector(".s.speaking");          // remember where we stopped
     if (at) { main.querySelectorAll(".s.last").forEach(x => x.classList.remove("last")); at.classList.add("last"); }
     main.querySelectorAll(".speaking").forEach(x => x.classList.remove("speaking"));
@@ -1561,7 +1614,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     if (!el) return;
     el.classList.add("speaking");
     const r = el.getBoundingClientRect();
-    if (r.top < 60 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (r.top < document.querySelector("header").getBoundingClientRect().bottom + 4 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   // Start at sentence k. Read the rest of that paragraph as one piece, then whole paragraphs,
   // so the voice sounds natural. The yellow mark follows the voice when the browser reports its position.
@@ -1577,8 +1630,8 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
       chunks[chunks.length - 1].push(sents[i]);
     }
     const my = ++token;
-    speaking = true; $("listen").textContent = "■ Stop"; $("listen").classList.add("on");
-    const v = voice() || null, rate = +$("rate").value;
+    speaking = true; $("listen").textContent = "■ Stop"; $("listen").classList.add("on"); document.body.classList.add("playing");
+    const v = voice() || null;
     // Google voices on desktop Chrome stop after ~15 s of one text; a pause/resume every 10 s prevents it
     if (v && !v.localService && /google/i.test(v.name) && !/android/i.test(navigator.userAgent)) {
       keepAlive = setInterval(() => { if (speechSynthesis.speaking) { speechSynthesis.pause(); speechSynthesis.resume(); } }, 10000);
