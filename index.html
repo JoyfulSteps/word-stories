@@ -109,7 +109,20 @@
   .nw { color:var(--hl); font-weight:700; cursor:pointer; border-radius:3px; position:relative; }
   .nw:focus { outline:none; } .nw:focus-visible { outline:2px solid var(--hl); }
   .w.picked, .nw.picked { background:var(--pick); }
-  .w.flash, .nw.flash { animation:flash 2.4s ease-out; }
+  body.rv-back-on main { padding-bottom:180px; }
+  body.rv-back-on.sheet-open main { padding-bottom:68vh; }
+  body.rv-back-on #sheet { bottom:var(--rvbar-h, 61px); max-height:calc(60vh - var(--rvbar-h, 61px)); }
+  body.rv-back-on.hidevi .hbar { bottom:calc(var(--rvbar-h, 61px) + 10px); }
+  body.rv-back-on:not(.rv-open) #toast { bottom:calc(var(--rvbar-h, 61px) + 16px); }
+  body.lib-open #rvBackBar, body.rv-open #rvBackBar { display:none; }
+  #rvBackBar { position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex; justify-content:center; align-items:center; gap:8px;
+               padding:8px 12px; padding-bottom:max(8px, env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line);
+               box-shadow:0 -4px 16px rgba(0,0,0,.14); font:14px/1.3 system-ui, "Segoe UI", sans-serif; }
+  #rvBackBar[hidden] { display:none; }
+  #rvBackBar .pri { flex:1; max-width:520px; min-height:44px; padding:8px 14px; background:var(--hl); color:var(--on); border-color:var(--hl);
+                    border-radius:10px; font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #rvBackBar #rvBackClose { flex:none; min-width:44px; min-height:44px; padding:0; border-radius:10px; font-size:20px; color:var(--muted); }
+  .w.flash, .nw.flash, .s.flash { animation:flash 2.4s ease-out; }
   @keyframes flash { 0%, 40% { background:var(--flash); } 100% { background:transparent; } }
   .s { border-radius:3px; }
   .s.speaking { background:var(--speak); }
@@ -275,6 +288,20 @@
   #rv .top b { flex:1; min-width:0; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #rv .top button { border:none; background:none; font-size:26px; line-height:1; padding:6px 12px; color:var(--soft); }
   #rv .body { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; padding:12px; }
+  #rv .jump { display:flex; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid var(--line); background:var(--vibg); }
+  #rv .jump[hidden] { display:none; }
+  #rv .jump .jw { flex:1; min-width:0; font-size:16px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #rv .jump .jw.r { color:var(--bad); }
+  #rv .jump button { min-height:38px; padding:5px 11px; white-space:nowrap; }
+  #rv .jump .jgo { background:var(--hl); color:var(--on); border-color:var(--hl); font-weight:600; }
+  #rv .gmode { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 8px; font-size:13.5px; color:var(--muted); }
+  #rv .gseg { display:inline-flex; }
+  #rv .gseg button { font-size:13.5px; padding:5px 12px; min-height:34px; border-radius:0; }
+  #rv .gseg button:first-child { border-radius:8px 0 0 8px; }
+  #rv .gseg button:last-child { border-radius:0 8px 8px 0; margin-left:-1px; }
+  #rv .gseg button.on { background:var(--hl); color:var(--on); border-color:var(--hl); font-weight:600; }
+  .tls.go-story .tl .tw { text-decoration:underline dotted; text-underline-offset:3px; }
+  @media (hover:hover) { .tls.go-story .tl:hover { border-color:var(--hl); background:var(--hlbg); } }
   #rv .foot { display:flex; gap:8px; padding:8px 10px; padding-bottom:max(8px, env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
   #rv .foot:empty { display:none; }
   #rv .foot button { min-height:46px; padding:6px 12px; }
@@ -355,10 +382,12 @@
   <div class="list" id="libList"></div>
 </div></div>
 <button id="backBtn" hidden title="Back to the word list (Backspace)">↩ Back to list</button>
+<div id="rvBackBar" hidden><button id="rvBackGo" class="pri"></button><button id="rvBackClose" title="Đóng thanh quay lại" aria-label="Đóng">×</button></div>
 <div id="sheet" hidden><div class="in"><button class="x" id="sheetX" title="Close (Esc)">×</button><div id="sheetBody"></div></div></div>
 <div id="rv" hidden role="dialog" aria-label="Ôn từ"><div class="box">
   <div class="top"><button id="rvBack" title="Quay lại">‹</button><b id="rvTitle"></b><button id="rvX" title="Đóng (Esc)">×</button></div>
   <div class="body" id="rvBody"></div>
+  <div class="jump" id="rvJump" hidden></div>
   <div class="foot" id="rvFoot"></div>
 </div></div>
 <div id="toast" hidden role="status"></div>
@@ -492,6 +521,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
       b.textContent = "Chỉ từ đỏ (" + storyReds(STORIES[cur]).length + ")";
       b.classList.toggle("on", onlyRed);
     }
+    updateRvBackBar();
   }
   let onlyRed = false;      // New words: show only the red ones. Off unless the learner turns it on: remembered words stay on the page.
   try { localStorage.removeItem("stories-onlyred"); } catch (e) { /* private mode */ }
@@ -541,7 +571,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     localStorage.setItem("stories-cur-id", s.id);
     localStorage.setItem("stories-cur", cur);
     // keep ?s=…&w=… in the address while it points at this story, so a reload marks the sentence again
-    if (!target || target.i !== cur) history.replaceState(null, "", "#" + s.id);
+    if (!target || target.i !== cur) history.replaceState(history.state, "", "#" + s.id);
     $("pick").querySelector(".t").textContent = (inSeries(s).indexOf(s) + 1) + ". " + s.title + " (" + s.new.length + " new)";
     markSeen(s.id);
     stopSpeak();
@@ -754,10 +784,27 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" }); }
   }
 
-  // after "Also in W12-3": scroll to the first place the word is used and let it blink
-  function focusWord(head) {
-    const el = [...main.querySelectorAll(".w, .nw")].find(x => cands(norm(x.textContent)).includes(head) || norm(x.textContent) === head);
+  // find a word in the story text (prefer bold new words, exact match before inflected forms, fallback to phrase in a sentence)
+  function findWordEl(head) {
+    const h = norm(head.trim());
+    const nws = [...main.querySelectorAll(".s .nw")], ws = [...main.querySelectorAll(".s .w")];
+    const exact = x => norm(x.textContent) === h;
+    const cand = x => cands(norm(x.textContent)).includes(h);
+    const hit = nws.find(exact) || nws.find(cand) || ws.find(exact) || ws.find(cand);
+    if (hit) return hit;
+    const parts = h.split(/\s+/).filter(Boolean);
+    if (!parts.length) return null;
+    const re = new RegExp("(^|[^a-z'’-])(" + parts.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+") + ")(?![a-z'’-])", "i");
+    return [...main.querySelectorAll(".s")].find(s => re.test(s.textContent)) || null;
+  }
+  // after "Also in W12-3" or jumping from "Ôn từ": scroll to the word in the story and flash it
+  function focusWord(head, pick) {
+    const el = findWordEl(head);
     if (!el) return;
+    main.querySelectorAll(".picked").forEach(x => x.classList.remove("picked"));
+    if (pick && el.matches(".w, .nw")) el.classList.add("picked");
+    el.classList.remove("flash");
+    void el.offsetWidth;
     requestAnimationFrame(() => { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); });
   }
 
@@ -848,6 +895,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     cur = +it.dataset.i; target = null; render();
   };
   addEventListener("hashchange", () => {
+    if (rvIgnorePop) return;
     const t = readHash();
     if (t.i < 0) return;
     if (t.i === cur && !t.s) return;   // our own replaceState, or a plain link to the story already open
@@ -865,9 +913,12 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
   $("modeReview").onclick = () => setMode(true);
 
   // ---------- "Ôn từ": sort the words of a story (tap = not remembered), then review only the red ones ----------
-  const rvBox = $("rv"), rvBody = $("rvBody"), rvFoot = $("rvFoot");
+  const rvBox = $("rv"), rvBody = $("rvBody"), rvJump = $("rvJump"), rvFoot = $("rvFoot");
+  const rvBackBar = $("rvBackBar"), rvBackGo = $("rvBackGo"), rvBackClose = $("rvBackClose");
   const PAGE = 30;                    // red words on one review page
-  let rvScreen = "", rvFromHome = false, rvPushed = false;
+  let rvScreen = "", rvFromHome = false, rvPushed = false, rvStartHash = "";
+  let rvGridTap = "mark", rvLastWord = "";
+  let rvReturn = null, rvStoryPushed = false, rvIgnorePop = false;
   let grid = null;                    // { kind:"story"|"pool", mode:"all"|"red", sid, words, single, vi }
   let undo = null, poolSeen = new Set(), poolAgain = false;
   let rvSeries = "", listHard = false, listVi = true, listMax = 100;
@@ -882,10 +933,57 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     toastTimer = setTimeout(() => { t.hidden = true; }, label ? 7000 : 4000);
   }
 
+  function rvBarHeight() { return rvBackBar.hidden ? 0 : rvBackBar.offsetHeight; }
+  function updateRvBackBar() {
+    if (!rvReturn || !rvBox.hidden) {
+      rvBackBar.hidden = true;
+      document.body.classList.remove("rv-back-on");
+      return;
+    }
+    let label = "↩ Quay lại soát từ";
+    if (rvReturn.screen === "grid" && rvReturn.grid) {
+      const g = rvReturn.grid, red = g.words.filter(isRed).length;
+      const s = g.sid ? STORIES[byId(g.sid)] : null;
+      label = s
+        ? "↩ Soát từ · " + (inSeries(s).indexOf(s) + 1) + ". " + s.title + " (" + red + "/" + g.words.length + ")"
+        : "↩ Quay lại ôn từ đỏ (" + red + "/" + g.words.length + ")";
+    } else if (rvReturn.screen === "list") {
+      label = rvReturn.listHard ? "↩ Quay lại từ cứng đầu" : "↩ Quay lại danh sách từ đỏ";
+    }
+    rvBackGo.textContent = label;
+    rvBackBar.hidden = false;
+    document.body.classList.add("rv-back-on");
+    document.documentElement.style.setProperty("--rvbar-h", rvBackBar.offsetHeight + "px");
+  }
+  function clearRvReturn() {
+    rvReturn = null;
+    rvStoryPushed = false;
+    updateRvBackBar();
+  }
+  function storyIdForWord(k) {
+    if (grid && grid.kind === "story" && grid.sid) return grid.sid;
+    return homeOf(k) || (SEEN[k] && SEEN[k][0]) || "";
+  }
+  function paintRvJump() {
+    if (rvScreen !== "grid" || rvGridTap !== "mark" || !rvLastWord || !grid) {
+      rvJump.hidden = true;
+      rvJump.innerHTML = "";
+      return;
+    }
+    const k = rvLastWord, n = wordInfo(k), sid = storyIdForWord(k), dk = esc(k).replace(/'/g, "&#39;");
+    const goLabel = grid.kind === "pool" && sid ? "Xem trong " + sid + " →" : "Xem trong truyện →";
+    rvJump.innerHTML = "<span class='jw" + (isRed(k) ? " r" : "") + "'>" + esc(n.w) + "</span>" +
+      "<button data-a='play' data-k='" + dk + "' title='Nghe'>🔊</button>" +
+      (sid ? "<button class='jgo' data-a='story' data-id='" + esc(sid) + "' data-k='" + dk + "' title='Mở đúng chỗ từ này trong truyện'>" + esc(goLabel) + "</button>" : "");
+    rvJump.hidden = false;
+  }
+
   function openRv() {
     if (!rvBox.hidden) return;
+    clearRvReturn();
     closeSheet(); stopSpeak();
     if (!lib.hidden) closeLib();
+    rvStartHash = location.hash;
     rvBox.hidden = false;
     document.body.classList.add("rv-open");
     // one history entry, so the phone's Back button closes this screen and not the whole app
@@ -894,36 +992,93 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
   function hideRv() {
     rvBox.hidden = true;
     rvScreen = "";
+    rvJump.hidden = true;
     document.body.classList.remove("rv-open");
     refreshWords();                   // the word list and the colours in the story follow the new marks
   }
   function closeRv() {
     if (rvBox.hidden) return;
-    const back = rvPushed;
+    const back = rvPushed && location.hash === rvStartHash;
     rvPushed = false;
+    clearRvReturn();
     hideRv();
     if (back) history.back();
   }
   function backRv() { if (rvScreen !== "home" && rvFromHome) showHome(); else closeRv(); }
+  function restoreRv(fromPop) {
+    const saved = rvReturn;
+    if (!saved) return;
+    rvReturn = null;
+    const needBack = !fromPop && rvStoryPushed;
+    rvStoryPushed = false;
+    closeSheet(); stopSpeak();
+    if (!lib.hidden) closeLib();
+    rvBox.hidden = false;
+    document.body.classList.add("rv-open");
+    updateRvBackBar();
+    if (needBack) {
+      rvIgnorePop = true;
+      setTimeout(() => { rvIgnorePop = false; }, 400);
+      history.back();
+    } else if (!rvPushed) {
+      rvStartHash = location.hash;
+      try { history.pushState({ rv: 1 }, "", location.href); rvPushed = true; } catch (e) { rvPushed = false; }
+    }
+    rvFromHome = saved.fromHome;
+    rvSeries = saved.series;
+    if (saved.screen === "grid" && saved.grid) {
+      rvGridTap = saved.gridTap;
+      rvLastWord = saved.lastWord;
+      showGrid(saved.grid, { keep: true });
+      rvBody.scrollTop = saved.scrollTop;
+    } else if (saved.screen === "list") {
+      listHard = saved.listHard; listVi = saved.listVi; listMax = saved.listMax;
+      showList();
+      rvBody.scrollTop = saved.scrollTop;
+    } else {
+      showHome();
+    }
+  }
   addEventListener("popstate", () => {
-    if (rvBox.hidden) return;
+    if (rvIgnorePop) { rvIgnorePop = false; return; }
+    if (rvBox.hidden) {
+      if (rvReturn && rvStoryPushed) restoreRv(true);
+      return;
+    }
     rvPushed = false;
     if (rvScreen !== "home" && rvFromHome) {
       showHome();
       try { history.pushState({ rv: 1 }, "", location.href); rvPushed = true; } catch (e) { /* stays open without an entry */ }
-    } else hideRv();
+    } else {
+      hideRv();
+      if (location.hash !== "#" + STORIES[cur].id) history.replaceState(null, "", "#" + STORIES[cur].id);
+    }
   });
-  // leave the screen for a place in a story; its history entry becomes that story
+  // leave the screen for a place in a story, keeping a one-tap bar to return right where we were
   function rvToStory(id, word) {
     const i = byId(id);
-    if (i < 0) return;
-    rvPushed = false;
+    if (i < 0) { toast("Không tìm thấy truyện chứa từ này."); return; }
+    rvReturn = {
+      screen: rvScreen,
+      fromHome: rvFromHome,
+      series: rvSeries,
+      grid: rvScreen === "grid" && grid ? { ...grid, words: [...grid.words] } : null,
+      gridTap: rvGridTap,
+      lastWord: word || rvLastWord,
+      scrollTop: rvBody.scrollTop,
+      listHard, listVi, listMax,
+    };
     hideRv();
-    cur = i; target = null; render();
-    if (word) focusWord(word);
+    if (cur !== i) { cur = i; target = null; render(); }
+    else { closeSheet(); stopSpeak(); paintMarks(); }
+    try { history.pushState({ rvStory: 1 }, "", location.href); rvStoryPushed = true; } catch (e) { rvStoryPushed = false; }
+    updateRvBackBar();
+    if (word) focusWord(word, true);
   }
   $("rvX").onclick = closeRv;
   $("rvBack").onclick = backRv;
+  rvBackGo.onclick = () => restoreRv(false);
+  rvBackClose.onclick = () => { rvPushed = false; clearRvReturn(); };
   $("revBtn").onclick = () => { openRv(); rvSeries = STORIES[cur].series; showHome(); };
 
   function setRv(screen, title, body, foot) {
@@ -932,6 +1087,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     rvBody.innerHTML = body;
     rvFoot.innerHTML = foot || "";
     rvBody.scrollTop = 0;
+    if (screen !== "grid") { rvJump.hidden = true; rvJump.innerHTML = ""; }
     paintMarks();
   }
 
@@ -997,18 +1153,42 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     });
     const b = $("gDone");
     if (b) b.textContent = "Xong · đỏ " + red + "/" + grid.words.length;
+    paintRvJump();
   }
-  function showGrid(g) {
+  function gridHintHtml(g, s) {
+    const base = rvGridTap === "story"
+      ? "Chạm một từ để <b>mở đúng chỗ từ đó trong truyện</b>."
+      : (g.mode === "all" ? "Chạm từ <b>chưa nhớ</b> nghĩa (nghĩ quá 2 giây)." : "Chạm từ <b>đã nhớ</b> để bỏ đỏ.");
+    return base + " Nhấn giữ: nghe và xem nghĩa." +
+      (s && g.mode === "red" ? " <button data-a='resort' class='lnk'>Lọc lại cả " + storyWords(s).length + " từ</button>" : "");
+  }
+  function applyGridTap() {
+    const s = grid && grid.sid ? STORIES[byId(grid.sid)] : null;
+    const hint = $("rvHint"), tls = rvBody.querySelector(".tls");
+    if (hint && grid) hint.innerHTML = gridHintHtml(grid, s);
+    if (tls) tls.classList.toggle("go-story", rvGridTap === "story");
+    rvBody.querySelectorAll("[data-a='gmode']").forEach(b => {
+      const on = b.dataset.m === rvGridTap;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    paintRvJump();
+  }
+  function showGrid(g, opt) {
     grid = g;
+    if (!opt || !opt.keep) { rvGridTap = "mark"; rvLastWord = ""; }
     const s = g.sid ? STORIES[byId(g.sid)] : null;
     const title = s ? (inSeries(s).indexOf(s) + 1) + ". " + s.title : "Ôn từ đỏ · còn " + Math.max(g.words.length, poolWords().length) + " từ";
-    const hint = (g.mode === "all" ? "Chạm từ <b>chưa nhớ</b> nghĩa (nghĩ quá 2 giây)." : "Chạm từ <b>đã nhớ</b> để bỏ đỏ.") + " Nhấn giữ: nghe và xem nghĩa." +
-      (s && g.mode === "red" ? " <button data-a='resort' class='lnk'>Lọc lại cả " + storyWords(s).length + " từ</button>" : "");
+    const markLabel = g.mode === "all" ? "Đánh đỏ" : "Đánh dấu";
+    const modeBar = "<div class='gmode'><span>Chạm từ:</span><span class='gseg'>" +
+      "<button data-a='gmode' data-m='mark'>" + markLabel + "</button>" +
+      "<button data-a='gmode' data-m='story'>Mở truyện</button></span></div>";
     const step = s && !g.single;
-    setRv("grid", title, "<div class='hint'>" + hint + "</div><div class='tls" + (g.vi ? " vi" : "") + "'>" + g.words.map(tileHtml).join("") + "</div>",
+    setRv("grid", title, modeBar + "<div class='hint' id='rvHint'></div><div class='tls" + (g.vi ? " vi" : "") + "'>" + g.words.map(tileHtml).join("") + "</div>",
       (step ? "<button data-a='prevs' title='Truyện trước'>◀</button>" : "") +
       "<button data-a='vi'>" + (g.vi ? "Ẩn nghĩa" : "Nghĩa") + "</button><button class='go pri' id='gDone' data-a='done'></button>" +
       (step ? "<button data-a='nexts' title='Bỏ qua, sang truyện sau'>▶</button>" : ""));
+    applyGridTap();
     paintTiles();
   }
   function gridStep(d) {
@@ -1124,12 +1304,19 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     if (!t) { const row = ev.target.closest(".rl"); if (row) row.classList.toggle("peek"); return; }
     if (t.classList.contains("tl")) {
       if (tileSkip) { tileSkip = false; return; }
-      setRed(t.dataset.k, !isRed(t.dataset.k));
+      const k = t.dataset.k;
+      if (rvGridTap === "story") {
+        rvToStory(storyIdForWord(k), k);
+        return;
+      }
+      setRed(k, !isRed(k));
+      rvLastWord = k;
       paintTiles();
       return;
     }
     const a = t.dataset.a;
     if (a === "series") { rvSeries = t.dataset.id; showHome(); }
+    else if (a === "gmode") { rvGridTap = t.dataset.m === "story" ? "story" : "mark"; applyGridTap(); }
     else if (a === "sort") openStoryGrid(t.dataset.id);
     else if (a === "pool") openPool();
     else if (a === "again") { poolAgain = true; poolSeen = new Set(); openPool(); }
@@ -1165,7 +1352,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
   });
   // hold a tile (right-click on a computer): hear the word and see its meaning, without changing its colour
   let tileTimer = 0, tileAt = null, tileSkip = false, tileType = "";
-  function peekTile(t) { t.classList.add("peek"); playWord(t.dataset.k); }
+  function peekTile(t) { t.classList.add("peek"); playWord(t.dataset.k); rvLastWord = t.dataset.k; paintRvJump(); }
   rvBody.addEventListener("pointerdown", ev => {
     const t = ev.target.closest(".tl");
     tileSkip = false;
@@ -1275,7 +1462,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
   function keepVisible(el) {
     if (!el) return;
     requestAnimationFrame(() => {
-      const r = el.getBoundingClientRect(), top = innerHeight - sheet.offsetHeight;
+      const r = el.getBoundingClientRect(), top = innerHeight - sheet.offsetHeight - rvBarHeight();
       const head = document.querySelector("header").offsetHeight;
       if (r.bottom > top - 12) window.scrollBy(0, r.bottom - top + 60);
       else if (r.top < head + 10) window.scrollBy(0, r.top - head - 40);
@@ -1440,6 +1627,7 @@ const SERIES = [{"id": "minh", "name": "Minh's story"}, {"id": "day", "name": "M
     if (ev.target.closest && ev.target.closest(".mkb")) return;   // its own Space / Enter
     const tr = ev.target.closest && ev.target.closest(".nwr");
     if (ev.key === "Backspace" && backRow) { ev.preventDefault(); goBack(); return; }
+    if (ev.key === "Backspace" && rvReturn) { ev.preventDefault(); restoreRv(false); return; }
     if (tr) {
       if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); moveRow(tr, ev.key === "ArrowDown" ? 1 : -1); return; }
       if (ev.key === " ") { ev.preventDefault(); toggleOpened(tr); return; }
